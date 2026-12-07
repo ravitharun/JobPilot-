@@ -10,6 +10,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,6 +33,14 @@ public class Profile {
 
         @Autowired
         UserProfileServices userProfileServices;
+
+        @GetMapping("/profile/user")
+
+        public ResponseEntity<Map<String, Object>> GetUserProfile(@RequestParam("userid") long userid) {
+
+                return userProfileServices.UserProfile(userid);
+
+        }
 
         @PostMapping(value = "/upload-resume", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
         public ResponseEntity<?> uploadResume(

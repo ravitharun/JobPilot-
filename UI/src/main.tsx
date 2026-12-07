@@ -12,6 +12,8 @@ import Signup from './Pages/SignUp.tsx';
 import Profile from './Pages/Profile.tsx';
 import Settings from './Pages/Settings.tsx';
 import Application from './Pages/Application.tsx';
+import Booking from './Components/Booking.tsx';
+import AdminBooking from './Pages/AdminBooking.tsx';
 
 
 createRoot(document.getElementById('root')!).render(
@@ -21,6 +23,8 @@ createRoot(document.getElementById('root')!).render(
     <Provider store={store}>
       <Routes>
         <Route path="*" element={<PageNotFound />} />
+        <Route path="/book/test" element={<Booking />} />
+        <Route path="/Admin" element={<AdminBooking />} />
         <Route path="/Profile" element={<Profile />} />
         <Route path="/Settings" element={<Settings />} />
         <Route path="/Application" element={<Application />} />

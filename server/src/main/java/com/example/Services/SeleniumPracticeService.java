@@ -1,12 +1,17 @@
 package com.example.Services;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.text.html.parser.Element;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.WindowType;
+import org.openqa.selenium.By.ByCssSelector;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -25,157 +30,204 @@ import com.example.demo.Controller.PasswordConfig;
 
 public class SeleniumPracticeService {
 
-    @Autowired
-    NaukiriRepo naukriRepo;
-    @Autowired
-    PasswordConfig PasswordConfig;
+        @Autowired
+        NaukiriRepo naukriRepo;
+        @Autowired
+        PasswordConfig PasswordConfig;
 
-    @Autowired
-    JobSearchPreferencesRepo job;
+        @Autowired
+        JobSearchPreferencesRepo job;
 
-    public String loginToNaukri(String user_email, String userpasswordNaukri, WebDriver driver) {
+        public String loginToNaukri(String user_email, String userpasswordNaukri, WebDriver driver) {
 
-        // WebDriver driver = new ChromeDriver();
+                // WebDriver driver = new ChromeDriver();
 
-        try {
-            System.err.println(user_email + " " + userpasswordNaukri);
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+                try {
+                        System.err.println(user_email + " " + userpasswordNaukri);
+                        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
-            driver.get("https://login.naukri.com/nLogin/Login.php");
+                        driver.get("https://login.naukri.com/nLogin/Login.php");
 
-            System.out.println("Page title: " + driver.getTitle());
+                        System.out.println("Page title: " + driver.getTitle());
 
-            // Find email field
-            WebElement useremail = wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(
-                            By.id("usernameField")));
+                        // Find email field
+                        WebElement useremail = wait.until(
+                                        ExpectedConditions.visibilityOfElementLocated(
+                                                        By.id("usernameField")));
 
-            useremail.sendKeys(user_email);
+                        useremail.sendKeys(user_email);
 
-            // Find password field
-            WebElement userpassword = wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(
-                            By.id("passwordField")));
-            userpassword.sendKeys(userpasswordNaukri);
-            ((JavascriptExecutor) driver).executeScript(
-                    "arguments[0].disabled = true; arguments[1].disabled = true;",
-                    useremail, userpassword);
-            // Find the Login button using CSS classes
-            WebElement loginButton = wait.until(
-                    ExpectedConditions.elementToBeClickable(
-                            By.cssSelector("#loginForm button[type='submit']:not(.otpButton)")));
+                        // Find password field
+                        WebElement userpassword = wait.until(
+                                        ExpectedConditions.visibilityOfElementLocated(
+                                                        By.id("passwordField")));
+                        userpassword.sendKeys(userpasswordNaukri);
+                        ((JavascriptExecutor) driver).executeScript(
+                                        "arguments[0].disabled = true; arguments[1].disabled = true;",
+                                        useremail, userpassword);
+                        // Find the Login button using CSS classes
+                        WebElement loginButton = wait.until(
+                                        ExpectedConditions.elementToBeClickable(
+                                                        By.cssSelector("#loginForm button[type='submit']:not(.otpButton)")));
 
-            loginButton.click();
+                        loginButton.click();
 
-            System.out.println("Current URL: " + driver.getCurrentUrl());
-            System.err.println("er");
-            // Check the page after login; do not assume success.
-            Thread.sleep(3000);
+                        System.out.println("Current URL: " + driver.getCurrentUrl());
+                        System.err.println("er");
+                        // Check the page after login; do not assume success.
+                        Thread.sleep(3000);
 
-            System.out.println("Page title after login: " + driver.getTitle());
-            String currentUrl = driver.getCurrentUrl();
+                        System.out.println("Page title after login: " + driver.getTitle());
+                        String currentUrl = driver.getCurrentUrl();
 
-            if (currentUrl.toLowerCase().contains("nlogin")) {
-                System.out.println("Login failed or verification is required.");
-                return "invalid";
-            }
+                        if (currentUrl.toLowerCase().contains("nlogin")) {
+                                System.out.println("Login failed or verification is required.");
+                                return "invalid";
+                        }
 
-            System.out.println("Login may be successful.");
-            return "Login valid";
+                        System.out.println("Login may be successful.");
+                        return "Login valid";
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "Login failed or needs verification: " + e.getMessage();
+                } catch (Exception e) {
+                        e.printStackTrace();
+                        return "Login failed or needs verification: " + e.getMessage();
 
-        }
-    }
-
-    public String StartAutomation(long userid) {
-
-        JobSearchPreferences job_pref = job.findByUserApplicationId(userid);
-
-        NaukiriLoginModel n = naukriRepo.findByApplicationuserid(userid);
-
-        if (n == null) {
-            return "There is no Naukri account connected";
+                }
         }
 
-        WebDriver driver = new ChromeDriver();
+        public String StartAutomation(long userid) {
+                int exp = 0;
+                List<WebElement> jobs = new ArrayList<>();
 
-        try {
-            String s_login = loginToNaukri(
-                    n.getNaukiriEmail(),
-                    "tharun2005",
-                    driver);
+                JobSearchPreferences job_pref = job.findByUserApplicationId(userid);
 
-            System.out.println(s_login);
+                NaukiriLoginModel n = naukriRepo.findByApplicationuserid(userid);
 
-            if ("Login valid".equals(s_login)) {
+                if (n == null) {
+                        return "There is no Naukri account connected";
+                }
 
-                System.out.println("Opening new tab for job search");
+                WebDriver driver = new ChromeDriver();
 
-                // Open a new tab in the same browser session
-                driver.switchTo().newWindow(WindowType.TAB);
+                try {
+                        String s_login = loginToNaukri(
+                                        n.getNaukiriEmail(),
+                                        "tharun2005",
+                                        driver);
 
-                driver.get("https://www.naukri.com/mnjuser/homepage");
+                        System.out.println(s_login);
 
-                WebDriverWait wait = new WebDriverWait(
-                        driver, Duration.ofSeconds(30));
+                        if ("Login valid".equals(s_login)) {
 
-                wait.until(ExpectedConditions.elementToBeClickable(
-                        By.className("nI-gNb-sb__expand"))).click();
+                                System.out.println("Opening new tab for job search");
 
-                return "Job search opened successfully";
-            }
+                                // Open a new tab in the same browser session
+                                driver.switchTo().newWindow(WindowType.TAB);
 
-            return s_login;
+                                driver.get("https://www.naukri.com/mnjuser/homepage");
 
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.err.println(e.getMessage() + "Autoamtion");
-            return "Automation failed: " + e.getMessage();
+                                WebDriverWait wait = new WebDriverWait(
+                                                driver, Duration.ofSeconds(30));
+
+                                wait.until(ExpectedConditions.elementToBeClickable(
+                                                By.className("nI-gNb-sb__expand"))).click();
+                                // Job serachby naukri
+                                WebElement JobTypemenu = wait.until(
+                                                ExpectedConditions.elementToBeClickable(
+                                                                By.id("jobType")));
+                                JobTypemenu.click();
+                                // // 2. Select Job
+                                WebElement JobType = wait.until(
+                                                ExpectedConditions.elementToBeClickable(
+                                                                By.xpath("//li[@value='ajob']")));
+                                JobType.click();
+
+                                // 3. Enter Job Role
+                                WebElement JOBROLE = wait.until(
+                                                ExpectedConditions.visibilityOfElementLocated(
+                                                                By.xpath("//input[@placeholder='Enter keyword / designation / companies']")));
+                                JOBROLE.sendKeys("Java Developer");
+
+                                // 4. Enter Location
+                                WebElement location = wait.until(
+                                                ExpectedConditions.visibilityOfElementLocated(
+                                                                By.xpath("//input[@placeholder='Enter location']")));
+                                location.sendKeys("Bangalore");
+                                // 5. Click Search
+                                WebElement Search = wait.until(
+                                                ExpectedConditions.elementToBeClickable(
+                                                                By.className("nI-gNb-sb__icon-wrapper")));
+                                Search.click();
+                                // class="styles_job-listing-container__OCfZC"
+                                List<WebElement> Lits_job = wait.until(
+
+                                                ExpectedConditions.visibilityOfAllElementsLocatedBy(
+
+                                                                By.cssSelector("ul.styles_jlc__main__VdwtF")));
+                                for (WebElement job : Lits_job) {
+                                        System.err.println(job.getText() + "test");
+                                }
+                                List<WebElement> exps = driver.findElements(
+                                                By.className("expwdth"));
+                                for (WebElement EXP : exps) {
+                                        System.err.println(EXP.getText().toString().split("-") + "EXPEXPEXPEXPEXPT");
+                                }
+
+                                List<WebElement> liList = Lits_job.get(0).findElements(
+                                                By.cssSelector("li"));
+                                System.err.println(liList + "liList");
+                                return "Job search opened successfully";
+                        }
+
+                        return s_login;
+
+                } catch (Exception e) {
+                        e.printStackTrace();
+                        System.err.println(e.getMessage() + "Autoamtion");
+                        return "Automation failed: " + e.getMessage();
+                }
         }
-    }
 
-    // naukri Profile update
-    public String UpdateNaukriProfile() {
+        // naukri Profile update
+        public String UpdateNaukriProfile() {
 
-        WebDriver driver = new ChromeDriver();
-        String s_login = loginToNaukri(
-                "tr565003@gmail.com",
-                "tharun2005",
-                driver);
-        try {
-            if ("Login valid".equals(s_login)) {
+                WebDriver driver = new ChromeDriver();
+                String s_login = loginToNaukri(
+                                "tr565003@gmail.com",
+                                "tharun2005",
+                                driver);
+                try {
+                        if ("Login valid".equals(s_login)) {
 
-                driver.get("https://www.naukri.com/mnjuser/profile?id=&altresid");
+                                driver.get("https://www.naukri.com/mnjuser/profile?id=&altresid");
 
-                WebDriverWait wait = new WebDriverWait(
-                        driver, Duration.ofSeconds(30));
+                                WebDriverWait wait = new WebDriverWait(
+                                                driver, Duration.ofSeconds(30));
 
-                String Rsumeurl = "";
+                                String Rsumeurl = "";
 
-                WebElement fileInput = wait.until(
-                        ExpectedConditions.presenceOfElementLocated(
-                                By.cssSelector("input.upload-input[type='file']")));
+                                WebElement fileInput = wait.until(
+                                                ExpectedConditions.presenceOfElementLocated(
+                                                                By.cssSelector("input.upload-input[type='file']")));
 
-                // 2. Upload the resume using its absolute path
-                fileInput.sendKeys(
-                        Rsumeurl);
+                                // 2. Upload the resume using its absolute path
+                                fileInput.sendKeys(
+                                                Rsumeurl);
 
-                WebElement Update = wait
-                        .until(ExpectedConditions.elementToBeClickable(By.className("upload-button")));
-                Update.click();
-            } else {
-                System.err.println("Login failed");
-            }
-        } catch (Exception e) {
-            // TODO: handle exception
-            System.err.println(e.getMessage() + "Profile Update Automation Issue");
-        } finally {
-            driver.quit();
+                                WebElement Update = wait
+                                                .until(ExpectedConditions
+                                                                .elementToBeClickable(By.className("upload-button")));
+                                Update.click();
+                        } else {
+                                System.err.println("Login failed");
+                        }
+                } catch (Exception e) {
+                        // TODO: handle exception
+                        System.err.println(e.getMessage() + "Profile Update Automation Issue");
+                } finally {
+                        driver.quit();
+                }
+                return "naukri profile update.";
         }
-        return "naukri profile update.";
-    }
 
 }
