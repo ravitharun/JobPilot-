@@ -52,20 +52,33 @@ function Profile() {
         const GetProfile = async () => {
 
 
-            // try {
-            //     const response = await api.put("Profile/User/profile", {
-            //         params: {
-            //             userid: a.ApplicationuserId
-            //         }
-            //     })
-            //     console.log(response?.data?.data)
-            //     console.log(response?.status)
-            // } catch (error) {
+            try {
+                const response = await api.get("Profile/profile/user", {
+                    params: {
+                        userid: a.ApplicationuserId
+                    }
+                })
+                console.log(response?.data?.data, "response")
+                console.log(response?.status)
+                setProfile({
+                    name: response?.data?.data?.name || "",
+                    email: response?.data?.data?.user_email || "",
+                    phone: response?.data?.data?.phone || "",
+                    location: response?.data?.data?.location || "",
+                    role: response?.data?.data?.role || "Java Full Stack Developer",
+                    experience: response?.data?.data?.experience || "Fresher",
+                    github: response?.data?.data?.github || "",
+                    linkedin: response?.data?.data?.linkedin || "",
+                    portfolio: response?.data?.data?.portfolio || "",
+                    about: response?.data?.data?.about || "",
+                });
+            } catch (error: any) {
+                return Toast({ messages: error?.response?.data?.message, code: error?.status, type: "error" })
 
-            // }
+            }
         }
         GetProfile()
-    }, [a])
+    }, [])
 
 
 
@@ -81,7 +94,7 @@ function Profile() {
             profile,
             "id": a.ApplicationuserId
         }
-        console.log(profileInfo, "profileInfo")
+
         try {
             const response = await api.put("Profile/User/profile", profileInfo
             )
