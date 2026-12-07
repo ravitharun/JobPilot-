@@ -53,26 +53,25 @@ public class NaukriServices {
             String result = NaukriCheckLogin.loginToNaukri(
                     NaukriLogin.getUser_Naukri_email(),
                     NaukriLogin.getUser_Naukri_passwrod(),
-                    driver
-            );
-
+                    driver);
+            System.err.println(
+                    "                    NaukriLogin.getUser_Naukri_email()" + NaukriLogin.getUser_Naukri_email());
+            System.err.println(
+                    "                    NaukriLogin.getUser_Naukri_passwrod()"
+                            + NaukriLogin.getUser_Naukri_passwrod());
             if ("Login valid".equals(result)) {
 
                 NaukiriLoginModel nm = new NaukiriLoginModel();
 
                 nm.setApplicationuserid(
-                        NaukriLogin.getUser_appliocation_id()
-                );
+                        NaukriLogin.getUser_appliocation_id());
 
                 nm.setNaukiriEmail(
-                        NaukriLogin.getUser_Naukri_email()
-                );
+                        NaukriLogin.getUser_Naukri_email());
 
                 nm.setNaukiriPassword(
                         PasswordEncoder.encode(
-                                NaukriLogin.getUser_Naukri_passwrod()
-                        )
-                );
+                                NaukriLogin.getUser_Naukri_passwrod()));
 
                 naukriRepo.save(nm);
 
