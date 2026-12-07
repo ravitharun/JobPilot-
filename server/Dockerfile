@@ -1,4 +1,5 @@
 
+# Stage 1: Build Spring Boot application
 FROM eclipse-temurin:17-jdk AS build
 
 WORKDIR /app
@@ -8,10 +9,27 @@ COPY . .
 RUN chmod +x gradlew
 RUN ./gradlew clean bootJar --no-daemon
 
+
+# Stage 2: Run application with Google Chrome
 FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
+# Install dependencies required by Chrome
+RUN apt-get update && apt-get install -y \
+    wget \
+    gnupg \
+    ca-certificates \
+    && wget -q -O /usr/share/keyrings/google-chrome.gpg \
+       https://dl.google.com/linux/linux_signing_key.pub \
+    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" \
+       > /etc/apt/sources.list.d/google-chrome.list \
+    && apt-get update \
+    && apt-get install -y google-chrome-stable \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy Spring Boot JAR
 COPY --from=build /app/build/libs/*.jar app.jar
 
+# Start application
 ENTRYPOINT ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
