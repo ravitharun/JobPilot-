@@ -16,7 +16,10 @@ import com.example.Services.SeleniumPracticeService;
 
 @RestController
 @RequestMapping("/api/Automation")
-@CrossOrigin("http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://job-pilot-kohl.vercel.app"
+})
 public class Automation {
 
     @Autowired

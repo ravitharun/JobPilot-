@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.Dto.SignupDto;
 import com.example.Services.UserServices;
 
-
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+		"http://localhost:5173",
+		"https://job-pilot-kohl.vercel.app"
+})
 @RestController
 @RequestMapping("/api/jobPilot")
 public class AuthController {
