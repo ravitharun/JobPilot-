@@ -30,7 +30,7 @@ import Loader from "../Components/Loader";
 import { Toast } from "../Components/Toast";
 import NaukriLogin from "../Components/NaukriLogin";
 import { applications_ApplyLimit, JOB_EXP, SalaryRange, WORK_MODE } from "../Components/Local";
-import {CheckReload} from "../Components/Reload";
+import { CheckReload } from "../Components/Reload";
 
 function Settings() {
     const Theme = useSelector((state: any) => state.counter.value);
@@ -349,7 +349,7 @@ function Settings() {
                                         )}>
                                             {
                                                 JOB_EXP.map((yer, idx) => (
-                                                    <option value={yer} key={idx}>{yer} {yer == 'Fresher' ? "" : "Year"}</option>
+                                                    <option value={yer} key={idx}>{yer} {yer == 'Fresher' ? "" : ""}</option>
                                                 ))
                                             }
 

@@ -24,7 +24,6 @@ public class Automation {
     SeleniumPracticeService seleniumPracticeService;
 
     @GetMapping("/Start")
-
     public String TestSelinium(@RequestParam("userid") long userid) {
         return seleniumPracticeService.StartAutomation(userid);
     }
