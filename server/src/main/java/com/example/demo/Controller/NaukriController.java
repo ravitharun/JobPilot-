@@ -18,7 +18,10 @@ import com.example.Services.NaukriServices;
 
 @Controller
 @RequestMapping("/api/naukri/user")
-@CrossOrigin("http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://job-pilot-kohl.vercel.app"
+})
 public class NaukriController {
 
     @Autowired
