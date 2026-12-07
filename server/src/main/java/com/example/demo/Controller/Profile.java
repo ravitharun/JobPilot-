@@ -27,7 +27,10 @@ import com.example.Dto.ProfileDto;
 import com.example.Services.UserProfileServices;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {
+                "http://localhost:5173",
+                "https://job-pilot-kohl.vercel.app"
+})
 @RequestMapping("/api/Profile")
 public class Profile {
 

@@ -16,7 +16,10 @@ import com.example.Services.AppSettingServices;
 
 @RestController
 @RequestMapping("/api/AppSettings")
-@CrossOrigin("http://localhost:5173")
+@CrossOrigin(origins = {
+    "http://localhost:5173",
+    "https://job-pilot-kohl.vercel.app"
+})
 public class AppSettingController {
 
     @Autowired
