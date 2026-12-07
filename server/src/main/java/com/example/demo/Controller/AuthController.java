@@ -23,6 +23,14 @@ public class AuthController {
 	@Autowired
 	private UserServices user;
 
+	@GetMapping("/")
+
+	public String TestApi() {
+		System.err.println("Test Api is Working");
+
+		return "APi";
+	}
+
 	@PostMapping("/singup")
 	public ResponseEntity<?> name(@RequestBody SignupDto logindto) {
 
