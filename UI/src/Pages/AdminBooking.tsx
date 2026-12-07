@@ -325,5 +325,4 @@ function AdminBooking() {
 
     )
 }
-
 export default AdminBooking
