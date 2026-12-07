@@ -26,6 +26,7 @@ public class AuthController {
 	@GetMapping("/")
 
 	public String TestApi() {
+		System.err.println("Test Api is Working");
 
 		return "APi";
 	}
