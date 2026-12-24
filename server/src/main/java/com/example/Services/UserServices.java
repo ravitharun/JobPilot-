@@ -9,7 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.Dto.SignupDto;
-// import com.example.Dto.UserProfileDto;
+import com.example.Dto.UserProfileDto;
 import com.example.Model.UserModel;
 import com.example.Model.ApplicationSettigs;
 import com.example.Model.JobSearchPreferences;
