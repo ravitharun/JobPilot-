@@ -1,9 +1,15 @@
 
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, dialog } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const path = require("path");
 
+let mainWindow;
+
+autoUpdater.autoDownload = false;
+autoUpdater.autoInstallOnAppQuit = true;
+
 const createWindow = () => {
-    const mainWindow = new BrowserWindow({
+    mainWindow = new BrowserWindow({
         width: 1400,
         height: 900,
         minWidth: 1000,
@@ -25,8 +31,59 @@ const createWindow = () => {
     }
 };
 
+// Check for updates
+const checkForUpdates = () => {
+    if (!app.isPackaged) return;
+
+    autoUpdater.checkForUpdates().catch(error => {
+        console.error("Update check failed:", error);
+    });
+};
+
+// Update available
+autoUpdater.on("update-available", async (info) => {
+    const result = await dialog.showMessageBox({
+        type: "info",
+        title: "JobPilot Update Available",
+        message: `New version ${info.version} is available!`,
+        detail: "Would you like to download the update?",
+        buttons: ["Update Now", "Later"],
+        defaultId: 0,
+        cancelId: 1
+    });
+
+    if (result.response === 0) {
+        autoUpdater.downloadUpdate();
+    }
+});
+
+// Update downloaded
+autoUpdater.on("update-downloaded", async () => {
+    const result = await dialog.showMessageBox({
+        type: "info",
+        title: "Update Ready",
+        message: "JobPilot update has been downloaded.",
+        detail: "Restart JobPilot to install the latest version.",
+        buttons: ["Restart Now", "Later"],
+        defaultId: 0,
+        cancelId: 1
+    });
+
+    if (result.response === 0) {
+        autoUpdater.quitAndInstall();
+    }
+});
+
+autoUpdater.on("error", (error) => {
+    console.error("Auto update error:", error);
+});
+
 app.whenReady().then(() => {
     createWindow();
+
+    if (app.isPackaged) {
+        checkForUpdates();
+    }
 
     app.on("activate", () => {
         if (BrowserWindow.getAllWindows().length === 0) {
