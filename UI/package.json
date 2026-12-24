@@ -1,7 +1,7 @@
 {
   "name": "ui",
   "private": true,
-  "version": "0.0.0",
+"version": "1.0.1",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -50,23 +50,32 @@
     "vite-plugin-remove-console": "^2.2.0",
     "wait-on": "^8.0.5"
   },
-  "build": {
-    "appId": "com.jobpilot.desktop",
-    "productName": "JobPilot",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**/*",
-      "electron/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": "nsis"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+ 
+"build": {
+  "appId": "com.jobpilot.desktop",
+  "productName": "JobPilot",
+  "directories": {
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "package.json"
+  ],
+  "win": {
+    "target": "nsis"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true
+  },
+  "publish": [
+    {
+      "provider": "github",
+      "owner": "ravitharun",
+      "repo": "JobPilot-"
     }
-  }
+  ]
+}
+
 }
