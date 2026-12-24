@@ -1,5 +1,6 @@
 package com.example.Services;
 
+import java.io.File;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +14,7 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.WindowType;
 import org.openqa.selenium.By.ByCssSelector;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,6 +98,8 @@ public class SeleniumPracticeService {
         }
 
         public String StartAutomation(long userid) {
+                System.err.println("Api automation is running.");
+
                 int exp = 0;
                 List<WebElement> jobs = new ArrayList<>();
 
@@ -132,20 +136,21 @@ public class SeleniumPracticeService {
                                 wait.until(ExpectedConditions.elementToBeClickable(
                                                 By.className("nI-gNb-sb__expand"))).click();
                                 // Job serachby naukri
-                                WebElement JobTypemenu = wait.until(
-                                                ExpectedConditions.elementToBeClickable(
-                                                                By.id("jobType")));
-                                JobTypemenu.click();
-                                // // 2. Select Job
-                                WebElement JobType = wait.until(
-                                                ExpectedConditions.elementToBeClickable(
-                                                                By.xpath("//li[@value='ajob']")));
-                                JobType.click();
+                                // WebElement JobTypemenu = wait.until(
+                                // ExpectedConditions.elementToBeClickable(
+                                // By.id("jobType")));
+                                // JobTypemenu.click();
+                                // // // 2. Select Job
+                                // WebElement JobType = wait.until(
+                                // ExpectedConditions.elementToBeClickable(
+                                // By.xpath("//li[@value='ajob']")));
+                                // JobType.click();
 
                                 // 3. Enter Job Role
                                 WebElement JOBROLE = wait.until(
                                                 ExpectedConditions.visibilityOfElementLocated(
                                                                 By.xpath("//input[@placeholder='Enter keyword / designation / companies']")));
+                                System.err.println("java developer");
                                 JOBROLE.sendKeys("Java Developer");
 
                                 // 4. Enter Location
@@ -190,6 +195,11 @@ public class SeleniumPracticeService {
 
         // naukri Profile update
         public String UpdateNaukriProfile() {
+                ChromeOptions options = new ChromeOptions();
+
+                options.addArguments("--headless=new");
+                options.addArguments("--disable-gpu");
+                options.addArguments("--window-size=1920,1080");
 
                 WebDriver driver = new ChromeDriver();
                 String s_login = loginToNaukri(
@@ -204,20 +214,37 @@ public class SeleniumPracticeService {
                                 WebDriverWait wait = new WebDriverWait(
                                                 driver, Duration.ofSeconds(30));
 
-                                String Rsumeurl = "";
+                                String resumeUrl = "c:\\Users\\R.Tharun\\Downloads\\Resumes\\Ravi_Tharun_ASE_Resume.pdf";
 
+                                // c:\Users\R.Tharun\Downloads\Resumes\Ravi_Tharun_ASE_Resume.pdf
+                                File resumeFile = new File(resumeUrl);
+
+                                if (!resumeFile.exists()) {
+                                        throw new RuntimeException("Resume file not found: " + resumeUrl);
+                                }
+
+                                System.out.println("Resume found: " + resumeFile.getAbsolutePath());
                                 WebElement fileInput = wait.until(
                                                 ExpectedConditions.presenceOfElementLocated(
-                                                                By.cssSelector("input.upload-input[type='file']")));
+                                                                By.cssSelector("input[type='file']")));
 
-                                // 2. Upload the resume using its absolute path
-                                fileInput.sendKeys(
-                                                Rsumeurl);
+                                fileInput.sendKeys(resumeUrl);
 
-                                WebElement Update = wait
-                                                .until(ExpectedConditions
-                                                                .elementToBeClickable(By.className("upload-button")));
-                                Update.click();
+                                // Click Update Resume button
+                                WebElement updateButton = wait.until(
+                                                ExpectedConditions.elementToBeClickable(
+                                                                By.cssSelector("input.dummyUpload[value='Update resume']")));
+
+                                updateButton.click();
+
+                                driver.quit();
+                                // Wait for upload status
+                                WebElement result = wait.until(
+                                                ExpectedConditions.visibilityOfElementLocated(
+                                                                By.id("result")));
+
+                                System.out.println("Resume upload status: " + result.getText());
+                                return "Resume Updated";
                         } else {
                                 System.err.println("Login failed");
                         }

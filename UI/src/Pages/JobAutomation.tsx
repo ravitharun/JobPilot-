@@ -13,12 +13,12 @@ import Headers from "../Components/Headers"
 import MobileNavigation from "../Components/MobileNav"
 import { useDispatch, useSelector } from "react-redux";
 import { UpdateNaviagtion } from "../Store/Navigation";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { applications_ApplyLimit, JOB_EXP, user, User_JobPrefence } from "../Components/Local";
 import { useState } from "react";
 import { toast, Toaster } from "sonner";
 import api from "../Components/ApiInsstance";
-import { FaPause, FaPlay } from "react-icons/fa";
+import { FaPause, FaPlay, FaUser, FaUserEdit } from "react-icons/fa";
 import { Toast } from "../Components/Toast";
 import { CheckReload } from "../Components/Reload";
 
@@ -74,6 +74,7 @@ function JobAutomation() {
 
   const [isAutomationStart, setisAutomationStart] = useState<boolean>(false);
   // automation logic 
+  const navaigate = useNavigate()
   const HandelStart = async () => {
 
 
@@ -112,6 +113,9 @@ function JobAutomation() {
           <div className="space-y-6 px-4 py-6 sm:px-6 lg:px-8">
 
             {/* Page Header */}
+
+
+
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <div className="mb-1 flex items-center gap-2">
@@ -136,6 +140,7 @@ function JobAutomation() {
                   Manage your automated job search and applications.
                 </p>
               </div>
+
               <Link to="/Settings" onClick={() => updatenavigationPages(UpdateNaviagtion("Settings"))}>
                 <button
                   className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold shadow-sm transition ${Theme
@@ -147,7 +152,62 @@ function JobAutomation() {
                   Settings
                 </button>
               </Link>
+
             </div>
+
+
+
+            <div
+              className={`rounded-xl border p-5 shadow-sm transition-all ${Theme
+                ? "border-slate-700 bg-slate-900 hover:bg-slate-800"
+                : "border-slate-200 bg-white hover:shadow-md"
+                }`}
+            >
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+
+                <div className="flex items-center gap-4">
+                  <div
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl ${Theme ? "bg-blue-500/10" : "bg-blue-50"
+                      }`}
+                  >
+                    <FaUser
+                      className={Theme ? "text-blue-400" : "text-blue-600"}
+                      size={21}
+                    />
+                  </div>
+
+                  <div>
+                    <h3
+                      className={`text-base font-semibold ${Theme ? "text-white" : "text-slate-900"
+                        }`}
+                    >
+                      Update Profile
+                    </h3>
+
+                    <p className="mt-1 text-sm text-slate-500">
+                      Keep your Naukri profile updated to improve job visibility.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navaigate("/naukri/update-profile");
+                    updatenavigationPages(UpdateNaviagtion("Update Profile"));
+                  }}
+                  className={`flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition whitespace-nowrap ${Theme
+                    ? "bg-blue-600 text-white hover:bg-blue-500"
+                    : "bg-blue-600 text-white hover:bg-blue-700"
+                    }`}
+                >
+                  <FaUserEdit size={16} />
+                  Update Profile
+                </button>
+
+              </div>
+            </div>
+
 
             {/* Automation Status */}
             <section className="rounded-2xl bg-slate-900 p-5 text-white shadow-sm sm:p-6">

@@ -30,77 +30,93 @@ public class NaukriServices {
     @Autowired
     PasswordEncoder PasswordEncoder;
 
-    public ResponseEntity<Map<String, Object>> AddNaukriCredtianls(NaukriDto NaukriLogin) {
+    public ResponseEntity<Map<String, Object>> AddNaukriCredtianls(
+            NaukriDto naukriLogin) {
 
-        Map<String, Object> m = new HashMap<>();
+        Map<String, Object> response = new HashMap<>();
+
         WebDriver driver = null;
 
         try {
 
-            // Configure Chrome for Render Docker environment
-            ChromeOptions options = new ChromeOptions();
+            // Validate input
+            if (naukriLogin.getUser_Naukri_email() == null ||
+                    naukriLogin.getUser_Naukri_passwrod() == null ||
+                    naukriLogin.getUser_appliocation_id() <= 0) {
 
-            options.addArguments("--headless");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-            options.addArguments("--disable-gpu");
-            options.addArguments("--window-size=1920,1080");
+                response.put("code", 400);
+                response.put("message", "Required fields are missing");
 
-            // Start Chrome
-            driver = new ChromeDriver(options);
-
-            // Verify Naukri login
-            String result = NaukriCheckLogin.loginToNaukri(
-                    NaukriLogin.getUser_Naukri_email(),
-                    NaukriLogin.getUser_Naukri_passwrod(),
-                    driver);
-            System.err.println(
-                    "                    NaukriLogin.getUser_Naukri_email()" + NaukriLogin.getUser_Naukri_email());
-            System.err.println(
-                    "                    NaukriLogin.getUser_Naukri_passwrod()"
-                            + NaukriLogin.getUser_Naukri_passwrod());
-            if ("Login valid".equals(result)) {
-
-                NaukiriLoginModel nm = new NaukiriLoginModel();
-
-                nm.setApplicationuserid(
-                        NaukriLogin.getUser_appliocation_id());
-
-                nm.setNaukiriEmail(
-                        NaukriLogin.getUser_Naukri_email());
-
-                nm.setNaukiriPassword(
-                        PasswordEncoder.encode(
-                                NaukriLogin.getUser_Naukri_passwrod()));
-
-                naukriRepo.save(nm);
-
-                m.put("code", 201);
-                m.put("message", "Data received successfully");
-
-                return ResponseEntity.status(HttpStatus.CREATED).body(m);
+                return ResponseEntity.badRequest().body(response);
             }
 
-            m.put("code", 403);
-            m.put("message", "Naukri login failed");
+            // Chrome configuration
+            ChromeOptions options = new ChromeOptions();
 
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(m);
+            // // Use only for an environment where headless
+            // // browser automation is permitted and supported.
+            // options.addArguments("--headless=new");
+            // options.addArguments("--no-sandbox");
+            // options.addArguments("--disable-dev-shm-usage");
+            // options.addArguments("--disable-gpu");
+            // options.addArguments("--window-size=1920,1080");
+
+            driver = new ChromeDriver(options);
+
+            // Verify login
+            String result = NaukriCheckLogin.loginToNaukri(
+                    naukriLogin.getUser_Naukri_email(),
+                    naukriLogin.getUser_Naukri_passwrod(),
+                    driver);
+
+            if (!"Login valid".equals(result)) {
+
+                response.put("code", 403);
+                response.put("message", "Naukri login could not be verified");
+
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(response);
+            }
+
+            // Save account details
+            NaukiriLoginModel account = new NaukiriLoginModel();
+
+            account.setApplicationuserid(
+                    naukriLogin.getUser_appliocation_id());
+
+            account.setNaukiriEmail(
+                    naukriLogin.getUser_Naukri_email());
+
+            // Do not store a reversible login password as a hash
+            // if your automation needs to retrieve it later.
+            // Implement secure encrypted credential storage instead.
+
+            naukriRepo.save(account);
+
+            response.put("code", 201);
+            response.put("message", "Naukri account verified successfully");
+
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(response);
 
         } catch (Exception e) {
 
-            e.printStackTrace();
+            // Do not log credentials or sensitive browser page content.
+            System.err.println("Naukri account verification failed: "
+                    + e.getClass().getSimpleName());
 
-            m.put("code", 500);
-            m.put("message", "Unable to process Naukri login");
+            response.put("code", 500);
+            response.put("message", "Unable to verify Naukri account");
 
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(m);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(response);
 
         } finally {
 
-            // Always close Chrome
             if (driver != null) {
                 driver.quit();
             }
         }
     }
+
 }
