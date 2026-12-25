@@ -37,6 +37,9 @@ public class SeleniumPracticeService {
         @Autowired
         PasswordConfig PasswordConfig;
 
+        // @Autowired
+        // GenerateCronExpression generateCronExpression;
+
         @Autowired
         JobSearchPreferencesRepo job;
 
@@ -195,6 +198,8 @@ public class SeleniumPracticeService {
 
         // naukri Profile update
         public String UpdateNaukriProfile() {
+                GenerateCronExpression generateCronExpression = new GenerateCronExpression();
+                String Exp = generateCronExpression.GenerateCron_Expression(0, 0, null, null);
                 ChromeOptions options = new ChromeOptions();
 
                 options.addArguments("--headless=new");
