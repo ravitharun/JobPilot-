@@ -4,10 +4,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.Dto.CronJobDto;
 import com.example.Services.SeleniumPracticeService;
 
 /**
@@ -17,8 +19,8 @@ import com.example.Services.SeleniumPracticeService;
 @RestController
 @RequestMapping("/api/Automation")
 @CrossOrigin(origins = {
-    "http://localhost:5173",
-    "https://job-pilot-kohl.vercel.app"
+        "http://localhost:5173",
+        "https://job-pilot-kohl.vercel.app"
 })
 public class Automation {
 
@@ -36,5 +38,14 @@ public class Automation {
     public String UpdateNaukriProfile() {
 
         return seleniumPracticeService.UpdateNaukriProfile();
+    }
+
+    /// api/Automation /naukiri/CronSchedule
+    @PostMapping("/naukiri/CronSchedule")
+
+    public String CreateCronShudle(@RequestBody CronJobDto cronshudle) {
+
+
+        return seleniumPracticeService.SetCronJobProfileUpdate(cronshudle);
     }
 }

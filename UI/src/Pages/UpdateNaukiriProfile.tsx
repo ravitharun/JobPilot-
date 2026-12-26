@@ -19,6 +19,8 @@ import {
     FaTimes
 } from "react-icons/fa";
 import axios from "axios";
+import api from "../Components/ApiInsstance";
+import { user } from "../Components/Local";
 
 function UpdateNaukiriProfile() {
 
@@ -26,6 +28,15 @@ function UpdateNaukiriProfile() {
     const updatenavigationPages = useDispatch();
     const navigate = useNavigate();
 
+
+
+
+    const [ScheduleFrequency, setScheduleFrequency] = useState("")
+    const [StartTime, setStartTime] = useState("")
+    const [EndTime, setEndTime] = useState("")
+    const [RunOn, setRunOn] = useState("")
+    const [CustomCronJob, setCustomCronJob] = useState("")
+    const [TimeZone, setTimeZone] = useState("Asia/Kolkata")
     const [showSchedule, setShowSchedule] = useState(false);
 
     const inputStyle = `w-full rounded-xl border px-4 py-3 text-sm outline-none transition ${Theme
@@ -82,6 +93,36 @@ function UpdateNaukiriProfile() {
         }
     }
 
+
+
+    const CreatenewCronjob = async (e: any) => {
+
+        try {
+            e.preventDefault()
+
+            const cronshudle = {
+                ScheduleFrequency,
+                CustomCronJob,
+                StartTime, EndTime,
+                "RunON": RunOn,
+                TimeZone,
+                "userid": user?.ApplicationuserId
+            }
+            console.log(cronshudle)
+            if (!cronshudle.ScheduleFrequency || !cronshudle.StartTime || !cronshudle.EndTime || !RunOn || !TimeZone
+            ) {
+
+
+                return alert("fill the required Inputs")
+            }
+            const response = await api.post("/Automation/naukiri/CronSchedule", cronshudle)
+            console.log(response)
+        } catch (error) {
+
+
+            console.log(error)
+        }
+    }
     return (
         <>
 
@@ -393,109 +434,133 @@ function UpdateNaukiriProfile() {
                                         </button>
                                     </div>
 
-                                    <div className="space-y-5">
+                                    <form>
 
-                                        {/* Frequency */}
-                                        <div>
-                                            <label className={labelStyle}>Schedule Frequency</label>
-                                            <select className={inputStyle} defaultValue="3hours">
-                                                <option value="hourly">Every hour</option>
-                                                <option value="3hours">Every 3 hours</option>
-                                                <option value="6hours">Every 6 hours</option>
-                                                <option value="daily">Every day</option>
-                                                <option value="weekly">Every week</option>
-                                                <option value="custom">Custom Cron</option>
-                                            </select>
-                                        </div>
+                                        <div className="space-y-5">
 
-                                        {/* Time Range - Flex */}
-                                        <div>
-                                            <label className={labelStyle}>Automation Time Range</label>
+                                            {/* Frequency */}
+                                            <div>
+                                                <label className={labelStyle}>Schedule Frequency *</label>
+                                                <select className={inputStyle} defaultValue="3hours"
 
-                                            <div className="mt-2 flex items-center gap-3">
-                                                <div className="min-w-0 flex-1">
-                                                    <label className="mb-2 block text-xs text-slate-500">
-                                                        Start Time
-                                                    </label>
-                                                    <input
-                                                        type="time"
-                                                        defaultValue="09:00"
-                                                        className={`${inputStyle} w-full [color-scheme:dark]`}
-                                                        style={{ colorScheme: Theme ? "dark" : "light" }}
-                                                    />
-                                                </div>
+                                                    required
 
-                                                <div className="mt-6 text-slate-500">To</div>
+                                                    onChange={(e) => setScheduleFrequency(e.target.value)}
 
-                                                <div className="min-w-0 flex-1">
-                                                    <label className="mb-2 block text-xs text-slate-500">
-                                                        End Time
-                                                    </label>
-                                                    <input
-                                                        type="time"
-                                                        defaultValue="18:00"
-                                                        className={`${inputStyle} w-full`}
-                                                        style={{ colorScheme: Theme ? "dark" : "light" }}
-                                                    />
+                                                >
+                                                    <option value="hourly">Every hour</option>
+                                                    <option value="3hours">Every 3 hours</option>
+                                                    <option value="6hours">Every 6 hours</option>
+                                                    <option value="daily">Every day</option>
+                                                    <option value="weekly">Every week</option>
+                                                    <option value="custom">Custom Cron</option>
+                                                </select>
+                                            </div>
+
+                                            {/* Time Range - Flex */}
+                                            <div>
+                                                <label className={labelStyle}>Automation Time Range *</label>
+
+                                                <div className="mt-2 flex items-center gap-3">
+                                                    <div className="min-w-0 flex-1">
+                                                        <label className="mb-2 block text-xs text-slate-500">
+                                                            Start Time
+                                                        </label>
+                                                        <input
+                                                            type="time"
+                                                            defaultValue="09:00"
+                                                            required
+                                                            className={`${inputStyle} w-full [color-scheme:dark]`}
+                                                            style={{ colorScheme: Theme ? "dark" : "light" }}
+                                                            onChange={(e) => setStartTime(e.target.value)}
+
+                                                        />
+                                                    </div>
+
+                                                    <div className="mt-6 text-slate-500">To</div>
+
+                                                    <div className="min-w-0 flex-1">
+                                                        <label className="mb-2 block text-xs text-slate-500">
+                                                            End Time *
+                                                        </label>
+                                                        <input
+                                                            required
+                                                            type="time"
+                                                            defaultValue="18:00"
+                                                            className={`${inputStyle} w-full`}
+                                                            style={{ colorScheme: Theme ? "dark" : "light" }}
+                                                            onChange={(e) => setEndTime(e.target.value)}
+
+                                                        />
+                                                    </div>
                                                 </div>
                                             </div>
+
+                                            {/* Run Days */}
+                                            <div>
+                                                <label className={labelStyle}>Run On *</label>
+                                                <select className={inputStyle} defaultValue="weekdays"
+                                                    required
+                                                    onChange={(e) => setRunOn(e.target.value)}
+
+                                                >
+                                                    <option value="daily">Every day</option>
+                                                    <option value="weekdays">Monday - Friday</option>
+                                                    <option value="weekends">Saturday - Sunday</option>
+                                                </select>
+                                            </div>
+
+                                            {/* Cron Expression */}
+                                            <div>
+                                                <label className={labelStyle}>Custom Cron Expression (optional)</label>
+                                                <input
+                                                    type="text"
+                                                    placeholder="0 0 */3 * * *"
+                                                    className={inputStyle}
+                                                    onChange={(e) => setCustomCronJob(e.target.value)}
+                                                />
+                                                <p className="mt-2 text-xs text-slate-500">
+                                                    Example: 0 0 */3 * * * (every 3 hours)
+                                                </p>
+                                            </div>
+
+                                            {/* Timezone */}
+                                            <div>
+                                                <label className={labelStyle}>Time Zone *</label>
+                                                <input
+                                                    type="text"
+                                                    value="Asia/Kolkata"
+                                                    required
+                                                    readOnly
+                                                    onChange={(e) => setTimeZone(e.target.value)}
+                                                    className={inputStyle}
+                                                />
+                                            </div>
+
                                         </div>
 
-                                        {/* Run Days */}
-                                        <div>
-                                            <label className={labelStyle}>Run On</label>
-                                            <select className={inputStyle} defaultValue="weekdays">
-                                                <option value="daily">Every day</option>
-                                                <option value="weekdays">Monday - Friday</option>
-                                                <option value="weekends">Saturday - Sunday</option>
-                                            </select>
+
+
+                                        {/* Footer */}
+                                        <div className="mt-7 flex flex-wrap justify-end gap-3">
+                                            <button
+                                                onClick={() => setShowSchedule(false)}
+                                                className={`rounded-xl border px-5 py-2.5 text-sm font-semibold ${Theme
+                                                    ? "border-slate-700 text-slate-300"
+                                                    : "border-slate-200 text-slate-600"
+                                                    }`}
+                                            >
+                                                Cancel
+                                            </button>
+
+                                            <button
+                                                className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
+                                                onClick={(e) => CreatenewCronjob(e)}
+                                            >
+                                                Save Schedule
+                                            </button>
                                         </div>
-
-                                        {/* Cron Expression */}
-                                        <div>
-                                            <label className={labelStyle}>Custom Cron Expression</label>
-                                            <input
-                                                type="text"
-                                                placeholder="0 0 */3 * * *"
-                                                className={inputStyle}
-                                            />
-                                            <p className="mt-2 text-xs text-slate-500">
-                                                Example: 0 0 */3 * * * (every 3 hours)
-                                            </p>
-                                        </div>
-
-                                        {/* Timezone */}
-                                        <div>
-                                            <label className={labelStyle}>Time Zone</label>
-                                            <input
-                                                type="text"
-                                                value="Asia/Kolkata"
-                                                readOnly
-                                                className={inputStyle}
-                                            />
-                                        </div>
-
-                                    </div>
-
-                                    {/* Footer */}
-                                    <div className="mt-7 flex flex-wrap justify-end gap-3">
-                                        <button
-                                            onClick={() => setShowSchedule(false)}
-                                            className={`rounded-xl border px-5 py-2.5 text-sm font-semibold ${Theme
-                                                ? "border-slate-700 text-slate-300"
-                                                : "border-slate-200 text-slate-600"
-                                                }`}
-                                        >
-                                            Cancel
-                                        </button>
-
-                                        <button
-                                            className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-                                        >
-                                            Save Schedule
-                                        </button>
-                                    </div>
-
+                                    </form>
                                 </div>
                             </div>
                         )}

@@ -2,6 +2,7 @@ package com.example.Services;
 
 import java.io.File;
 import java.time.Duration;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,9 +21,12 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.Dto.CronJobDto;
 import com.example.Model.JobSearchPreferences;
 import com.example.Model.NaukiriLoginModel;
+import com.example.Model.NaukiriProfileCron;
 import com.example.Repository.JobSearchPreferencesRepo;
+import com.example.Repository.NaukiriProfileCronRepo;
 import com.example.Repository.NaukiriRepo;
 import com.example.demo.Controller.PasswordConfig;
 
@@ -37,8 +41,8 @@ public class SeleniumPracticeService {
         @Autowired
         PasswordConfig PasswordConfig;
 
-        // @Autowired
-        // GenerateCronExpression generateCronExpression;
+        @Autowired
+        NaukiriProfileCronRepo naukiriProfileCronRepo;
 
         @Autowired
         JobSearchPreferencesRepo job;
@@ -196,10 +200,9 @@ public class SeleniumPracticeService {
                 }
         }
 
-        // naukri Profile update
+        // naukri Profile update resume
         public String UpdateNaukriProfile() {
-                GenerateCronExpression generateCronExpression = new GenerateCronExpression();
-                String Exp = generateCronExpression.GenerateCron_Expression(0, 0, null, null);
+
                 ChromeOptions options = new ChromeOptions();
 
                 options.addArguments("--headless=new");
@@ -260,6 +263,67 @@ public class SeleniumPracticeService {
                         driver.quit();
                 }
                 return "naukri profile update.";
+        }
+
+        // create a new Cron job for the profile update
+
+        public String SetCronJobProfileUpdate(CronJobDto cronSchedule) {
+                try {
+                        if (cronSchedule == null
+                                        || cronSchedule.getEndTime() == null
+                                        || cronSchedule.getEndTime().isBlank()
+                                        || cronSchedule.getStartTime() == null
+                                        || cronSchedule.getStartTime().isBlank()
+                                        || cronSchedule.getRunON() == null
+                                        || cronSchedule.getRunON().isBlank()
+                                        || cronSchedule.getScheduleFrequency() == null
+                                        || cronSchedule.getScheduleFrequency().isBlank()
+                                        || cronSchedule.getUserid() <= 0) {
+
+                                return "Some input fields are missing.";
+                        }
+
+                        GenerateCronExpression generateCronExpression = new GenerateCronExpression();
+
+                        LocalTime startTime = LocalTime.parse(cronSchedule.getStartTime().trim());
+
+                        List<String> runOn = new ArrayList<>();
+
+                        for (String day : cronSchedule.getRunON().split(",")) {
+                                String trimmedDay = day.trim();
+
+                                if (!trimmedDay.isEmpty()) {
+                                        runOn.add(trimmedDay);
+                                }
+                        }
+
+                        String exp = generateCronExpression.GenerateCron_Expression(
+                                        startTime.getHour(),
+                                        startTime.getMinute(),
+                                        cronSchedule.getScheduleFrequency(),
+                                        runOn);
+
+                        System.out.println("Generated Cron Expression: " + exp);
+
+                        // Create JPA Entity
+                        NaukiriProfileCron cronEntity = new NaukiriProfileCron();
+
+                        cronEntity.setUserid(cronSchedule.getUserid());
+                        cronEntity.setAutomationStartTime(cronSchedule.getStartTime());
+                        cronEntity.setAutomationEndTime(cronSchedule.getEndTime());
+                        cronEntity.setAutomationRunOn(cronSchedule.getRunON());
+                        cronEntity.setScheduleFrequency(cronSchedule.getScheduleFrequency());
+                        cronEntity.setCustomCronExp(exp);
+
+                        // Save Entity into Database
+                        naukiriProfileCronRepo.save(cronEntity);
+
+                        return "Saved";
+
+                } catch (Exception e) {
+                        e.printStackTrace();
+                        return e.getMessage();
+                }
         }
 
 }
