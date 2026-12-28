@@ -4,10 +4,14 @@ import java.io.File;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import javax.swing.text.html.parser.Element;
 
+import org.apache.catalina.connector.Response;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -19,6 +23,9 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import com.example.Dto.CronJobDto;
@@ -40,7 +47,6 @@ public class SeleniumPracticeService {
         NaukiriRepo naukriRepo;
         @Autowired
         PasswordConfig PasswordConfig;
-
         @Autowired
         NaukiriProfileCronRepo naukiriProfileCronRepo;
 
@@ -323,6 +329,30 @@ public class SeleniumPracticeService {
                 } catch (Exception e) {
                         e.printStackTrace();
                         return e.getMessage();
+                }
+        }
+
+        // Fetch the Cron JobList
+        public ResponseEntity<Map<String, Object>> fetchCronJobs(long userid) {
+                Map<String, Object> m = new HashMap<>();
+                try {
+                        System.err.println(userid + "useridnew");
+
+                        if (userid <= 0) {
+                                m.put("error", "userid id missing.");
+                                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(m);
+                        }
+
+                        System.err.println("Db query");
+                        List<NaukiriProfileCron> rs = naukiriProfileCronRepo.findByuserid(userid);
+
+                        m.put("data", rs);
+                        return ResponseEntity.status(HttpStatus.OK).body(m);
+
+                } catch (Exception e) {
+                        System.err.println(e.getMessage());
+                        m.put("error", e.getMessage());
+                        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(m);
                 }
         }
 

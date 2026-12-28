@@ -19,6 +19,7 @@ function Headers() {
     const Theme = useSelector((state: any) => state.counter.value);
 
     const dispatch = useDispatch();
+    const navigation = useSelector((state: any) => state.navigationPages.value);
     return (
         <header
             className={`sticky top-0 z-20 border-b backdrop-blur transition-colors ${Theme
@@ -64,7 +65,7 @@ function Headers() {
                             className={`text-xl font-bold tracking-tight sm:text-2xl ${Theme ? "text-white" : "text-slate-900"
                                 }`}
                         >
-                            Dashboard
+                            {navigation || "Page"}
                         </h2>
 
                         <div className="flex flex-wrap items-center gap-2">

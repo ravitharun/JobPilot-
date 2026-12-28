@@ -19,6 +19,7 @@ import Profile from './Pages/Profile.tsx';
 import Settings from './Pages/Settings.tsx';
 import Application from './Pages/Application.tsx';
 import UpdateNaukiriProfile from './Pages/UpdateNaukiriProfile.tsx';
+import CronJobs from './Pages/CronJobs.tsx';
 
 const isElectron = navigator.userAgent.toLowerCase().includes("electron");
 
@@ -30,6 +31,7 @@ function AppRoutes() {
       <Route path="/naukri/update-profile" element={<UpdateNaukiriProfile />} />
       <Route path="/Settings" element={<Settings />} />
       <Route path="/Application" element={<Application />} />
+      <Route path="/CronJobs" element={<CronJobs />} />
       <Route path="/" element={<App />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />

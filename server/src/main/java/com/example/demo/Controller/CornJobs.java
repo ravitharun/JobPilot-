@@ -1,0 +1,81 @@
+package com.example.demo.Controller;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.config.TaskSchedulerRouter;
+import org.springframework.scheduling.support.CronTrigger;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.Dto.AutomationCronDto;
+import com.example.Model.NaukiriProfileCron;
+import com.example.Repository.NaukiriProfileCronRepo;
+import com.example.Services.SeleniumPracticeService;
+
+@RestController
+@RequestMapping("/api/corn")
+@CrossOrigin("http://localhost:5173")
+public class CornJobs {
+    @Autowired
+    TaskScheduler taskScheduler;
+    @Autowired
+    NaukiriProfileCronRepo cronRepository;
+    @Autowired
+    SeleniumPracticeService seleniumPracticeService;
+
+    @GetMapping("/")
+    public String TestCorn() {
+
+        return "0 * * * * *";
+    }
+
+    @PostMapping("/start")
+
+    public String runCronJob(@RequestBody AutomationCronDto start) {
+
+        try {
+            if (start.getCustomCronExp() == null) {
+
+                System.err.println("start.getCustomCronExp() is null");
+            }
+            Runnable task = () -> {
+
+                System.out.println("Running Naukri Automation");
+
+                // actual automation method
+                seleniumPracticeService.UpdateNaukriProfile();
+            };
+            taskScheduler.schedule(
+                    task,
+                    new CronTrigger(start.getCustomCronExp()));
+
+            // Update SQL database
+            Optional<NaukiriProfileCron> cronJob = cronRepository.findById(start.getNaukriApplicationId());
+
+            if (cronJob.isEmpty()) {
+
+                return "No Cron Job ";
+            }
+            NaukiriProfileCron job = cronJob.get();
+            System.err.println(job.getIsStartCron() + "CHeck");
+            job.setIsStartCron(true);
+
+            cronRepository.save(job);
+
+            return "Cron Job Started Successfully";
+
+        } catch (Exception e) {
+            // TODO: handle exception
+            System.err.println(e.getMessage());
+            return "Failed to start Cron Job";
+        }
+    }
+}

@@ -18,6 +18,26 @@ public class NaukiriProfileCron {
     private String automationRunOn;
     private String customCronExp;
     private String timeZone;
+    @Column(name = "is_start_cron", nullable = false)
+    private Boolean isStartCron = false;
+    @Column(name = "CronJobName", nullable = false)
+    private String CronJobName;
+
+    public String getCronJobName() {
+        return CronJobName;
+    }
+
+    public void setCronJobName(String cronJobName) {
+        CronJobName = cronJobName;
+    }
+
+    public Boolean getIsStartCron() {
+        return isStartCron;
+    }
+
+    public void setIsStartCron(Boolean isStartCron) {
+        this.isStartCron = isStartCron;
+    }
 
     public Long getNaukriApplicationId() {
         return naukriApplicationId;

@@ -6,7 +6,7 @@ function Sidebar({ icon, label }: any) {
     const navigation = useSelector((state: any) => state.navigationPages.value);
 
     const updatenavigationPages = useDispatch();
-   
+
 
     return (
         <button
@@ -17,6 +17,11 @@ function Sidebar({ icon, label }: any) {
                 : Theme
                     ? "text-slate-300 hover:bg-slate-800"
                     : "text-slate-600 hover:bg-slate-100"
+
+
+
+
+
                 }`}
             onClick={() => {
                 console.log(label)
@@ -25,7 +30,7 @@ function Sidebar({ icon, label }: any) {
             }}
         >
             {icon}
-            <span>{label}</span>
+            <span>{label} </span>
         </button>
     )
 }

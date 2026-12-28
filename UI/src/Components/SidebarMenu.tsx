@@ -10,11 +10,12 @@ import {
 import Sidebar from "./Sidebar";
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { FaClock } from "react-icons/fa";
 
 function SidebarMenu() {
     const Theme = useSelector((state: any) => state.counter.value);
 
-    console.log(navigation, 'navigation');
+
     return (
         <>
             <nav className="flex-1 px-4 py-6">
@@ -43,6 +44,12 @@ function SidebarMenu() {
                         <Sidebar
                             icon={<FiBriefcase />}
                             label="Applications"
+                        />
+                    </Link>
+                    <Link to="/CronJobs">
+                        <Sidebar
+                            icon={<FaClock />}
+                            label="CronJobs"
                         />
                     </Link>
 
