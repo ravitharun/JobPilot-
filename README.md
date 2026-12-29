@@ -44,8 +44,9 @@ The repository contains:
 | Application settings | User application configuration and settings updates |
 | Naukri integration | Store Naukri credentials and launch Selenium login/search workflows |
 | Automation | Start Naukri job search and resume-update browser actions |
-| Scheduling foundation | Spring scheduled task support |
-| UI | Dashboard, applications, automation, profile, login, sign-up, settings, and responsive mobile navigation |
+| Cron scheduling | Create, persist, list, filter, and start Naukri profile automation schedules |
+| Scheduling | Dynamic Spring cron expressions with startup restoration for enabled jobs |
+| UI | Dashboard, applications, automation, cron jobs, profile, login, sign-up, settings, and responsive mobile navigation |
 | Appearance | Light and dark theme support |
 | Desktop | Electron packaging, NSIS installer, and GitHub auto-update integration |
 
@@ -282,6 +283,9 @@ Installer artifacts are written to `UI/release/`.
 | `PUT` | `/api/AppSettings/update/JobPrefence` | Update job preferences |
 | `GET` | `/api/Automation/Start?userid={id}` | Start Naukri automation |
 | `POST` | `/api/Automation/naukri/ProfileUpdate` | Start Naukri resume update |
+| `POST` | `/api/Automation/naukiri/CronSchedule` | Create a persistent profile-update cron schedule |
+| `GET` | `/api/Automation/CronList?userid={id}` | Fetch cron schedules for a user |
+| `POST` | `/api/corn/start` | Start a saved cron schedule |
 
 ---
 
@@ -322,6 +326,13 @@ The implemented Naukri workflow can:
 - Open the Naukri search page
 - Enter a hardcoded Java Developer and Bangalore search
 - Attempt a resume profile update
+- Create profile-update cron schedules from daily or weekly frequency settings
+- Generate a Spring-compatible cron expression and persist it in MySQL
+- List cron schedules and filter them in the Cron Jobs UI
+- Start a saved schedule and restore enabled schedules when the backend starts
+- Run scheduled profile-update automation through Spring's task scheduler
+
+Cron management also provides interface states for active and stopped jobs. Edit, delete, stop, and execution-history actions still need complete backend behavior and persistent run records.
 
 Automation behavior depends on browser, portal UI, account verification, and anti-bot/OTP constraints.
 
@@ -345,6 +356,13 @@ Automation behavior depends on browser, portal UI, account verification, and ant
 
 ### Automation
 
+- [x] Naukri profile-update cron schedule creation
+- [x] Persistent cron schedule storage in MySQL
+- [x] Dynamic Spring cron scheduler
+- [x] Restore enabled schedules after backend startup
+- [x] Cron schedule listing and active/inactive filtering
+- [ ] Stop, edit, and delete schedule controls
+- [ ] Persistent automation execution history
 - [ ] LinkedIn Jobs integration
 - [ ] Indeed integration
 - [ ] Foundit integration
