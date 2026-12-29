@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.config.TaskSchedulerRouter;
@@ -16,8 +18,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.Dto.AutomationCronDto;
+import com.example.Dto.CronJobDto;
 import com.example.Model.NaukiriProfileCron;
 import com.example.Repository.NaukiriProfileCronRepo;
+import com.example.Services.CronJobService;
 import com.example.Services.SeleniumPracticeService;
 
 @RestController
@@ -31,10 +35,17 @@ public class CornJobs {
     @Autowired
     SeleniumPracticeService seleniumPracticeService;
 
-    @GetMapping("/")
-    public String TestCorn() {
+    @Autowired
+    CronJobService cronJobService;
 
-        return "0 * * * * *";
+    @EventListener(ApplicationReadyEvent.class)
+    public void loadCronJobs() {
+
+        List<NaukiriProfileCron> jobs = cronRepository.findByIsStartCronTrue();
+
+        for (NaukiriProfileCron job : jobs) {
+            cronJobService.registerJob(job);
+        }
     }
 
     @PostMapping("/start")

@@ -7,27 +7,20 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
-import javax.swing.text.html.parser.Element;
-
-import org.apache.catalina.connector.Response;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.WindowType;
-import org.openqa.selenium.By.ByCssSelector;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
 import com.example.Dto.CronJobDto;
 import com.example.Model.JobSearchPreferences;
 import com.example.Model.NaukiriLoginModel;
@@ -36,8 +29,6 @@ import com.example.Repository.JobSearchPreferencesRepo;
 import com.example.Repository.NaukiriProfileCronRepo;
 import com.example.Repository.NaukiriRepo;
 import com.example.demo.Controller.PasswordConfig;
-
-// import io.opentelemetry.internal.shaded.jctools.queues.MessagePassingQueue.WaitStrategy;
 
 @Service
 
@@ -127,11 +118,12 @@ public class SeleniumPracticeService {
                 WebDriver driver = new ChromeDriver();
 
                 try {
+                        // login to naukir method
                         String s_login = loginToNaukri(
                                         n.getNaukiriEmail(),
-                                        "tharun2005",
+                                        n.getNaukiriEmail(),
                                         driver);
-
+                        //
                         System.out.println(s_login);
 
                         if ("Login valid".equals(s_login)) {
@@ -142,7 +134,7 @@ public class SeleniumPracticeService {
                                 driver.switchTo().newWindow(WindowType.TAB);
 
                                 driver.get("https://www.naukri.com/mnjuser/homepage");
-
+                                // webdriver
                                 WebDriverWait wait = new WebDriverWait(
                                                 driver, Duration.ofSeconds(30));
 
@@ -217,8 +209,8 @@ public class SeleniumPracticeService {
 
                 WebDriver driver = new ChromeDriver();
                 String s_login = loginToNaukri(
-                                "tr565003@gmail.com",
-                                "tharun2005",
+                                "",
+                                "",
                                 driver);
                 try {
                         if ("Login valid".equals(s_login)) {
@@ -238,27 +230,31 @@ public class SeleniumPracticeService {
                                 }
 
                                 System.out.println("Resume found: " + resumeFile.getAbsolutePath());
+                                // Select resume silently
                                 WebElement fileInput = wait.until(
                                                 ExpectedConditions.presenceOfElementLocated(
-                                                                By.cssSelector("input[type='file']")));
+                                                                By.id("attachCV")));
 
                                 fileInput.sendKeys(resumeUrl);
 
-                                // Click Update Resume button
+                                // Verify selected file
+                                System.out.println("Resume selected: " +
+                                                fileInput.getAttribute("value"));
+
+                                // Click Update Resume
                                 WebElement updateButton = wait.until(
                                                 ExpectedConditions.elementToBeClickable(
-                                                                By.cssSelector("input.dummyUpload[value='Update resume']")));
+                                                                By.cssSelector("input.dummyUpload")));
 
                                 updateButton.click();
 
-                                driver.quit();
-                                // Wait for upload status
+                                // Wait for upload response
                                 WebElement result = wait.until(
                                                 ExpectedConditions.visibilityOfElementLocated(
                                                                 By.id("result")));
 
                                 System.out.println("Resume upload status: " + result.getText());
-                                return "Resume Updated";
+                                driver.quit();
                         } else {
                                 System.err.println("Login failed");
                         }

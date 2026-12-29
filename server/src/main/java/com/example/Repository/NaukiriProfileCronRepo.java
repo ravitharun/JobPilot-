@@ -1,7 +1,6 @@
 package com.example.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -13,5 +12,7 @@ public interface NaukiriProfileCronRepo extends JpaRepository<NaukiriProfileCron
     CronJobDto save(CronJobDto cronjobDto);
 
     List<NaukiriProfileCron> findByuserid(long userid);
+
+    List<NaukiriProfileCron> findByIsStartCronTrue();
 
 }
