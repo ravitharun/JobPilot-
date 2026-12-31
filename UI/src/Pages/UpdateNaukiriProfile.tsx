@@ -18,7 +18,6 @@ import {
     FaCalendarAlt,
     FaTimes
 } from "react-icons/fa";
-import axios from "axios";
 import api from "../Components/ApiInsstance";
 import { user } from "../Components/Local";
 
@@ -80,11 +79,9 @@ function UpdateNaukiriProfile() {
     );
 
     const HandelProfileUpdate = async () => {
-
-
         try {
-
-            const response = await axios.post("http://localhost:8080/api/Automation/naukri/ProfileUpdate")
+            const response = await api.post(`/Automation/naukri/ProfileUpdate?userid=${user.ApplicationuserId}`
+            )
             console.log(response)
 
         } catch (error: any) {
@@ -92,8 +89,6 @@ function UpdateNaukiriProfile() {
 
         }
     }
-
-
 
     const CreatenewCronjob = async (e: any) => {
 

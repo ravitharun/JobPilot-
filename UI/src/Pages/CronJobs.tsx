@@ -46,6 +46,7 @@ function CronJobs() {
         : "bg-slate-50 border-slate-200"
 
     const [cronJobList, SetcronJobList] = useState<any>([])
+    const [ResctCronLogs, setResctCronLogs] = useState<any>([])
     console.log(cronJobList)
 
     useEffect(() => {
@@ -71,6 +72,25 @@ function CronJobs() {
         }
         FetchTheCronJobList();
     }, [])
+
+    // fetch  the  recent automation activities.
+    useEffect(() => {
+        const recentautomationactivities = async () => {
+
+
+            try {
+                const response = await api.get(`/RecentExecutionhistorylogs/logs?userid=${user.ApplicationuserId}`)
+
+                setResctCronLogs(response.data.message)
+            } catch (error) {
+
+            }
+        }
+        recentautomationactivities()
+    }, [])
+
+
+
     const formatTime = (time: any) => {
         if (!time) return "--";
 
@@ -86,17 +106,18 @@ function CronJobs() {
     };
 
     const handelStartAuotomation = async (job: any) => {
-        console.log(job)
+
         const Start: any = {
             "customCronExp": job.customCronExp,
             "userid": job.userid,
             "naukriApplicationId": job?.naukriApplicationId
         }
-        console.log(Start)
+
         try {
             const response = await api.post("/corn/start", Start)
             console.log(response)
         } catch (error) {
+            console.log(error)
 
         }
     }
@@ -133,7 +154,7 @@ function CronJobs() {
 
                 const Count_activeJobCron = filterData.filter((cron: any) => cron?.isStartCron == true)
                 SetcronJobList(Count_activeJobCron)
-                console.log(option)
+
 
                 break;
             case "notactive":
@@ -154,6 +175,21 @@ function CronJobs() {
 
     }
 
+
+    // Timestamp
+
+    const Timestamp = (time: string) => {
+        return new Date(time).toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true,
+            timeZone: "Asia/Kolkata"
+        });
+    };
 
 
     return (
@@ -262,23 +298,56 @@ function CronJobs() {
 
                         </div>
 
-                        <div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
+                                <h3 className={`text-sm font-semibold ${headingStyle}`}>
+                                    Automation Jobs
+                                </h3>
+                                <p className={`mt-1 text-xs ${mutedStyle}`}>
+                                    Manage and filter your scheduled automations
+                                </p>
+                            </div>
 
-
-
-                                <select name="" id="" onChange={(e) => filters(e.target.value)}>
-
-
-
-                                    {["All", "Isactive", "Notactive"].map((op, idx) => (
-
-
-                                        <option value={op} key={idx}>{op}</option>
-                                    ))}
+                            <div className="relative">
+                                <select
+                                    name="status"
+                                    id="status"
+                                    defaultValue="All"
+                                    onChange={(e) => filters(e.target.value)}
+                                    className={`appearance-none cursor-pointer rounded-lg border py-2.5 pl-10 pr-10 text-sm font-medium outline-none transition-all focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 ${secondaryCard} ${headingStyle}`}
+                                >
+                                    <option value="All">All Status</option>
+                                    <option value="Isactive">Active</option>
+                                    <option value="Notactive">Inactive</option>
                                 </select>
+
+                                <svg
+                                    className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${mutedStyle}`}
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                >
+                                    <path d="M4 7h16M7 12h10m-7 5h4" />
+                                </svg>
+
+                                <svg
+                                    className={`pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 ${mutedStyle}`}
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                >
+                                    <path d="m7 10 5 5 5-5" />
+                                </svg>
                             </div>
                         </div>
+
                         {/* Scheduled Jobs */}
                         <div className="space-y-4">
 
@@ -470,26 +539,87 @@ function CronJobs() {
 
                             <div className="space-y-4">
 
-                                {/* Success */}
-                                <div className={`flex flex-col gap-2 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between ${secondaryCard}`}>
+                                {/* logs */}
 
-                                    <div>
-                                        <p className={`text-sm font-medium ${headingStyle}`}>
-                                            Naukri Profile Update
-                                        </p>
 
-                                        <p className={`mt-1 text-xs ${mutedStyle}`}>
-                                            Today · 09:00 AM
-                                        </p>
+                                <div className={`rounded-xl border p-4 ${secondaryCard}`}>
+                                    <div className="mb-4 flex items-center justify-between">
+                                        <div>
+                                            <h3 className={`text-sm font-semibold ${headingStyle}`}>
+                                                Automation Activity
+                                            </h3>
+                                            <p className={`mt-1 text-xs ${mutedStyle}`}>
+                                                Recent execution history
+                                            </p>
+                                        </div>
+                                        <span className={`text-xs ${mutedStyle}`}>
+                                            {ResctCronLogs.length} executions
+                                        </span>
                                     </div>
 
-                                    <span className="w-fit rounded-full bg-green-500/10 px-3 py-1 text-xs font-medium text-green-400">
-                                        Success
-                                    </span>
+                                    <div className="flex flex-col gap-3">
+                                        {ResctCronLogs?.length === 0 ? (
+                                            <div className="flex flex-col items-center justify-center py-10 text-center">
+                                                <div className="mb-3 rounded-full bg-gray-500/10 p-3">
+                                                    <span className="text-xl">📋</span>
+                                                </div>
+                                                <p className={`text-sm font-medium ${headingStyle}`}>
+                                                    No automation activity yet
+                                                </p>
+                                                <p className={`mt-1 text-xs ${mutedStyle}`}>
+                                                    Your job execution history will appear here.
+                                                </p>
+                                            </div>
+                                        ) : (
+                                            ResctCronLogs.map((logs: any, idx: number) => {
+                                                const isSuccess =
+                                                    logs?.status?.toLowerCase() === "success";
 
+                                                return (
+                                                    <div
+                                                        key={logs?.id ?? idx}
+                                                        className={`flex flex-col gap-3 rounded-lg border p-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${isSuccess
+                                                            ? "border-green-500/20 bg-green-500/[0.03]"
+                                                            : "border-red-500/20 bg-red-500/[0.03]"
+                                                            }`}
+                                                    >
+                                                        <div className="flex min-w-0 items-start gap-3">
+                                                            <div className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${isSuccess
+                                                                ? "bg-green-500/10 text-green-400"
+                                                                : "bg-red-500/10 text-red-400"
+                                                                }`}>
+                                                                {isSuccess ? "✓" : "!"}
+                                                            </div>
+
+                                                            <div className="min-w-0">
+                                                                <p className={`truncate text-sm font-semibold ${headingStyle}`}>
+                                                                    {logs?.job_name || "Automation Job"}
+                                                                </p>
+
+                                                                <p className={`mt-1 text-xs ${mutedStyle}`}>
+                                                                    {logs?.Timestamp
+                                                                        ? Timestamp(logs.Timestamp)
+                                                                        : "Time unavailable"}
+                                                                </p>
+
+                                                                <p className={`mt-2 break-words text-xs ${mutedStyle}`}>
+                                                                    {logs?.message || "No execution details available"}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+
+                                                        <span className={`w-fit shrink-0 rounded-full px-3 py-1 text-xs font-medium ${isSuccess
+                                                            ? "bg-green-500/10 text-green-400"
+                                                            : "bg-red-500/10 text-red-400"
+                                                            }`}>
+                                                            {isSuccess ? "● Success" : "● Failed"}
+                                                        </span>
+                                                    </div>
+                                                );
+                                            })
+                                        )}
+                                    </div>
                                 </div>
-
-
 
                             </div>
 

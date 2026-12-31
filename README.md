@@ -6,7 +6,7 @@
 
 Search, configure, and track your job application workflow from one responsive interface.
 
-![Status](https://img.shields.io/badge/status-under%20development-orange)
+![Status](https://img.shields.io/badge/status-active%20development-orange)
 ![Frontend](https://img.shields.io/badge/frontend-React%2019%20%7C%20TypeScript%20%7C%20Vite-61DAFB)
 ![Backend](https://img.shields.io/badge/backend-Spring%20Boot%20%7C%20Java%2017-6DB33F)
 ![Desktop](https://img.shields.io/badge/desktop-Electron%20%7C%20Windows-47848F)
@@ -46,6 +46,7 @@ The repository contains:
 | Automation | Start Naukri job search and resume-update browser actions |
 | Cron scheduling | Create, persist, list, filter, and start Naukri profile automation schedules |
 | Scheduling | Dynamic Spring cron expressions with startup restoration for enabled jobs |
+| Execution tracking | Initial JPA entity, repositories, and logs controller for automation history |
 | UI | Dashboard, applications, automation, cron jobs, profile, login, sign-up, settings, and responsive mobile navigation |
 | Appearance | Light and dark theme support |
 | Desktop | Electron packaging, NSIS installer, and GitHub auto-update integration |
@@ -286,6 +287,7 @@ Installer artifacts are written to `UI/release/`.
 | `POST` | `/api/Automation/naukiri/CronSchedule` | Create a persistent profile-update cron schedule |
 | `GET` | `/api/Automation/CronList?userid={id}` | Fetch cron schedules for a user |
 | `POST` | `/api/corn/start` | Start a saved cron schedule |
+| `GET` | `/api/RecentExecutionhistorylogs/logs` | Initial execution-history log endpoint |
 
 ---
 
@@ -332,7 +334,9 @@ The implemented Naukri workflow can:
 - Start a saved schedule and restore enabled schedules when the backend starts
 - Run scheduled profile-update automation through Spring's task scheduler
 
-Cron management also provides interface states for active and stopped jobs. Edit, delete, stop, and execution-history actions still need complete backend behavior and persistent run records.
+Cron management also provides interface states for active and stopped jobs and a basic success/failure history section. Edit, delete, stop, real-time status updates, and complete execution-history persistence still need backend behavior and persistent run records.
+
+Recent execution tracking has an initial `RecentExecutionHistory` JPA model, repository, and `/api/RecentExecutionhistorylogs/logs` endpoint. It is currently a scaffold: scheduled runs do not yet consistently store the user, cron job, timestamps, status, and final outcome.
 
 Automation behavior depends on browser, portal UI, account verification, and anti-bot/OTP constraints.
 
@@ -344,6 +348,8 @@ Automation behavior depends on browser, portal UI, account verification, and ant
 
 - [ ] Replace static dashboard analytics with database-backed metrics
 - [ ] Implement persistent application history and status tracking
+- [ ] Complete execution-history persistence and link logs to the authenticated user and cron job
+- [ ] Replace fixed profile-update resume and search values with stored user preferences
 - [ ] Secure credential handling and remove sensitive values from source
 - [ ] Add proper JWT/session authentication and route protection
 - [ ] Use frontend preferences instead of hardcoded job search values
@@ -361,8 +367,9 @@ Automation behavior depends on browser, portal UI, account verification, and ant
 - [x] Dynamic Spring cron scheduler
 - [x] Restore enabled schedules after backend startup
 - [x] Cron schedule listing and active/inactive filtering
+- [x] Execution-history model and initial log API scaffold
+- [ ] Complete execution-history persistence
 - [ ] Stop, edit, and delete schedule controls
-- [ ] Persistent automation execution history
 - [ ] LinkedIn Jobs integration
 - [ ] Indeed integration
 - [ ] Foundit integration

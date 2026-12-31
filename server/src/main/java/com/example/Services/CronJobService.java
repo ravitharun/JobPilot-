@@ -32,7 +32,7 @@ public class CronJobService {
             System.out.println("Running Naukri Automation");
 
             // Actual automation method
-            seleniumPracticeService.UpdateNaukriProfile();
+            seleniumPracticeService.UpdateNaukriProfile(start.getUserid());
         };
 
         ScheduledFuture<?> future = taskScheduler.schedule(

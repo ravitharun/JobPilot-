@@ -43,9 +43,8 @@ public class Automation {
 
     @PostMapping("/naukri/ProfileUpdate")
 
-    public String UpdateNaukriProfile() {
-
-        return seleniumPracticeService.UpdateNaukriProfile();
+    public String UpdateNaukriProfile(@RequestParam("userid") Long userid) {
+        return seleniumPracticeService.UpdateNaukriProfile(userid);
     }
 
     /// api/Automation /naukiri/CronSchedule

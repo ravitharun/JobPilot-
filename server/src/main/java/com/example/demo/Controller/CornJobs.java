@@ -62,7 +62,7 @@ public class CornJobs {
                 System.out.println("Running Naukri Automation");
 
                 // actual automation method
-                seleniumPracticeService.UpdateNaukriProfile();
+                seleniumPracticeService.UpdateNaukriProfile(start.getUserid());
             };
             taskScheduler.schedule(
                     task,

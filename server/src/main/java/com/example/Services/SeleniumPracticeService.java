@@ -1,6 +1,8 @@
 package com.example.Services;
 
 import java.io.File;
+// import java.java.Date;
+import java.util.Date;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -25,9 +27,11 @@ import com.example.Dto.CronJobDto;
 import com.example.Model.JobSearchPreferences;
 import com.example.Model.NaukiriLoginModel;
 import com.example.Model.NaukiriProfileCron;
+import com.example.Model.RecentExecutionHistory;
 import com.example.Repository.JobSearchPreferencesRepo;
 import com.example.Repository.NaukiriProfileCronRepo;
 import com.example.Repository.NaukiriRepo;
+import com.example.Repository.RecentExecutionHistoryRepo;
 import com.example.demo.Controller.PasswordConfig;
 
 @Service
@@ -43,6 +47,9 @@ public class SeleniumPracticeService {
 
         @Autowired
         JobSearchPreferencesRepo job;
+
+        @Autowired
+        RecentExecutionHistoryRepo RecentExecutionHistory_repo;
 
         public String loginToNaukri(String user_email, String userpasswordNaukri, WebDriver driver) {
 
@@ -199,8 +206,21 @@ public class SeleniumPracticeService {
         }
 
         // naukri Profile update resume
-        public String UpdateNaukriProfile() {
+        public String UpdateNaukriProfile(long userid) {
+                System.err.println(userid);
+                // if (Long.toString(userid) == null) {
 
+                // System.err.println("userid is missing");
+                // }
+                RecentExecutionHistory recentExecutionHistory = new RecentExecutionHistory();
+                recentExecutionHistory.setCron_job_id(0);
+                recentExecutionHistory.setJob_name("UpdateNaukriProfile");
+                recentExecutionHistory.setUserid(userid);
+                recentExecutionHistory.setStarted_at(new Date());
+                recentExecutionHistory.setCompleted_at(null);
+
+                recentExecutionHistory.setStatus("running");
+                recentExecutionHistory.setMessage("Automation started");
                 ChromeOptions options = new ChromeOptions();
 
                 options.addArguments("--headless=new");
@@ -208,21 +228,29 @@ public class SeleniumPracticeService {
                 options.addArguments("--window-size=1920,1080");
 
                 WebDriver driver = new ChromeDriver();
+                NaukiriLoginModel loginInfo = naukriRepo.findByApplicationuserid(userid);
+                if (loginInfo.getNaukiriEmail().isEmpty() && loginInfo.getNaukiriPassword().isEmpty()) {
+
+                        System.err.println("Naukiri login info are missing 404");
+                }
+
                 String s_login = loginToNaukri(
-                                "",
-                                "",
+                                loginInfo.getNaukiriEmail(),
+                                loginInfo.getNaukiriPassword(),
                                 driver);
                 try {
+
+                        //
                         if ("Login valid".equals(s_login)) {
 
+                                // Profile Automation like resume upload
                                 driver.get("https://www.naukri.com/mnjuser/profile?id=&altresid");
 
                                 WebDriverWait wait = new WebDriverWait(
                                                 driver, Duration.ofSeconds(30));
 
-                                String resumeUrl = "c:\\Users\\R.Tharun\\Downloads\\Resumes\\Ravi_Tharun_ASE_Resume.pdf";
+                                String resumeUrl = "C:\\Users\\R.Tharun\\Downloads\\Resumes\\Ravi Tharun SDE Resume.pdf";
 
-                                // c:\Users\R.Tharun\Downloads\Resumes\Ravi_Tharun_ASE_Resume.pdf
                                 File resumeFile = new File(resumeUrl);
 
                                 if (!resumeFile.exists()) {
@@ -230,38 +258,66 @@ public class SeleniumPracticeService {
                                 }
 
                                 System.out.println("Resume found: " + resumeFile.getAbsolutePath());
-                                // Select resume silently
+
+                                // 1. Locate file input
                                 WebElement fileInput = wait.until(
                                                 ExpectedConditions.presenceOfElementLocated(
                                                                 By.id("attachCV")));
 
-                                fileInput.sendKeys(resumeUrl);
+                                // 2. Select resume
+                                fileInput.sendKeys(resumeFile.getAbsolutePath());
 
-                                // Verify selected file
                                 System.out.println("Resume selected: " +
                                                 fileInput.getAttribute("value"));
 
-                                // Click Update Resume
+                                // 3. Locate Update Resume button
                                 WebElement updateButton = wait.until(
                                                 ExpectedConditions.elementToBeClickable(
                                                                 By.cssSelector("input.dummyUpload")));
 
                                 updateButton.click();
 
-                                // Wait for upload response
-                                WebElement result = wait.until(
-                                                ExpectedConditions.visibilityOfElementLocated(
-                                                                By.id("result")));
+                                System.out.println("Update Resume clicked!");
 
-                                System.out.println("Resume upload status: " + result.getText());
-                                driver.quit();
+                                // 4. Wait for successful resume upload
+                                WebElement successMessage = wait.until(
+                                                ExpectedConditions.visibilityOfElementLocated(
+                                                                By.cssSelector("#attachCVMsgBox .msgBox.success")));
+
+                                // 5. Get actual success message
+                                String uploadMessage = successMessage
+                                                .findElement(By.cssSelector("p.msg"))
+                                                .getText()
+                                                .trim();
+
+                                System.out.println("Resume upload response: " + uploadMessage);
+
+                                // 6. Update execution history
+                                recentExecutionHistory.setTimestamp(new Date());
+                                recentExecutionHistory.setStatus("success");
+                                recentExecutionHistory.setMessage(uploadMessage);
+
+                                System.out.println("Resume uploaded successfully!");
+
                         } else {
                                 System.err.println("Login failed");
+                                recentExecutionHistory.setTimestamp(new Date());
+                                recentExecutionHistory.setStatus("Login failed");
+
                         }
-                } catch (Exception e) {
+                }
+                //
+                catch (Exception e) {
                         // TODO: handle exception
+                        System.err.println(e.getLocalizedMessage() + "Error");
+                        recentExecutionHistory.setTimestamp(new Date());
+                        recentExecutionHistory.setMessage("Profile Update Automation Issue");
                         System.err.println(e.getMessage() + "Profile Update Automation Issue");
-                } finally {
+                }
+
+                finally {
+                        recentExecutionHistory.setCompleted_at(new Date());
+                        RecentExecutionHistory_repo.save(recentExecutionHistory);
                         driver.quit();
                 }
                 return "naukri profile update.";
