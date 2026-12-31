@@ -527,7 +527,7 @@ function UpdateNaukiriProfile() {
                                                     value="Asia/Kolkata"
                                                     required
                                                     readOnly
-                                                    onChange={(e) => setTimeZone("Asia/Kolkata")}
+                                                    onChange={() => setTimeZone("Asia/Kolkata")}
                                                     className={inputStyle}
                                                 />
                                             </div>
