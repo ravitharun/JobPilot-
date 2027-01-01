@@ -61,6 +61,8 @@ public class NaukriServices {
             options.addArguments("--disable-dev-shm-usage");
             options.addArguments("--disable-gpu");
             options.addArguments("--window-size=1920,1080");
+            options.addArguments("--disable-extensions");
+            options.addArguments("--remote-allow-origins=*");
 
             driver = new ChromeDriver(options);
             System.err.println(naukriLogin.getUser_Naukri_email() + "CHECK THE LOGIN");
