@@ -37,9 +37,7 @@ public class NaukriServices {
         Map<String, Object> response = new HashMap<>();
 
         WebDriver driver = null;
-        System.err.println(naukriLogin.getUser_Naukri_email());
-        System.err.println(naukriLogin.getUser_Naukri_passwrod());
-        System.err.println(naukriLogin.getUser_appliocation_id() + "id");
+
         try {
 
             // Validate input
@@ -63,16 +61,11 @@ public class NaukriServices {
             options.addArguments("--disable-dev-shm-usage");
             options.addArguments("--disable-gpu");
             options.addArguments("--window-size=1920,1080");
-            options.addArguments("--disable-extensions");
-            options.addArguments("--remote-allow-origins=*");
-            // options.addArguments("--headless=new");
-            // options.addArguments("--no-sandbox");
-            // options.addArguments("--disable-dev-shm-usage");
-            // options.addArguments("--disable-gpu");
-            // options.addArguments("--window-size=1920,1080");
 
             driver = new ChromeDriver(options);
-
+            System.err.println(naukriLogin.getUser_Naukri_email() + "CHECK THE LOGIN");
+            System.err.println(naukriLogin.getUser_Naukri_passwrod());
+            System.err.println(naukriLogin.getUser_appliocation_id() + "id");
             // Verify login
             String result = NaukriCheckLogin.loginToNaukri(
                     naukriLogin.getUser_Naukri_email(),
