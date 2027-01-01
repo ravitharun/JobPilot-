@@ -33,16 +33,18 @@ public class NaukriServices {
     public ResponseEntity<Map<String, Object>> AddNaukriCredtianls(
             NaukriDto naukriLogin) {
 
-        System.err.println("Naukiri api test");
         Map<String, Object> response = new HashMap<>();
-
         WebDriver driver = null;
 
         try {
 
-            // Validate input
-            if (naukriLogin.getUser_Naukri_email() == null ||
+            // 1. Validate input
+            if (naukriLogin == null ||
+                    naukriLogin.getUser_Naukri_email() == null ||
+                    naukriLogin.getUser_Naukri_email().isBlank() ||
                     naukriLogin.getUser_Naukri_passwrod() == null ||
+                    naukriLogin.getUser_Naukri_passwrod().isBlank() ||
+
                     naukriLogin.getUser_appliocation_id() <= 0) {
 
                 response.put("code", 400);
@@ -51,29 +53,24 @@ public class NaukriServices {
                 return ResponseEntity.badRequest().body(response);
             }
 
-            // Chrome configuration
+            // 2. Configure Chrome
             ChromeOptions options = new ChromeOptions();
 
-            // // Use only for an environment where headless
-            // // browser automation is permitted and supported.
             options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
             options.addArguments("--disable-dev-shm-usage");
             options.addArguments("--disable-gpu");
             options.addArguments("--window-size=1920,1080");
-            options.addArguments("--disable-extensions");
-            options.addArguments("--remote-allow-origins=*");
 
+            // 3. Start browser
             driver = new ChromeDriver(options);
-            System.err.println(naukriLogin.getUser_Naukri_email() + "CHECK THE LOGIN");
-            System.err.println(naukriLogin.getUser_Naukri_passwrod());
-            System.err.println(naukriLogin.getUser_appliocation_id() + "id");
-            // Verify login
+
+            // 4. Verify Naukri login
             String result = NaukriCheckLogin.loginToNaukri(
                     naukriLogin.getUser_Naukri_email(),
                     naukriLogin.getUser_Naukri_passwrod(),
                     driver);
-            System.err.println(result + "Test the result");
+
             if (!"Login valid".equals(result)) {
 
                 response.put("code", 403);
@@ -83,7 +80,7 @@ public class NaukriServices {
                         .body(response);
             }
 
-            // Save account details
+            // 5. Save account details after successful verification
             NaukiriLoginModel account = new NaukiriLoginModel();
 
             account.setApplicationuserid(
@@ -92,9 +89,8 @@ public class NaukriServices {
             account.setNaukiriEmail(
                     naukriLogin.getUser_Naukri_email());
 
-            // Do not store a reversible login password as a hash
-            // if your automation needs to retrieve it later.
-            // Implement secure encrypted credential storage instead.
+            // Save encrypted password separately if future automation
+            // needs to retrieve it securely.
 
             naukriRepo.save(account);
 
@@ -106,9 +102,10 @@ public class NaukriServices {
 
         } catch (Exception e) {
 
-            // Do not log credentials or sensitive browser page content.
-            System.err.println("Naukri account verification failed: "
-                    + e.getMessage());
+            // Log the exception, never credentials
+            System.err.println(
+                    "Naukri verification failed: " +
+                            e.getClass().getSimpleName());
 
             response.put("code", 500);
             response.put("message", "Unable to verify Naukri account");
@@ -119,7 +116,11 @@ public class NaukriServices {
         } finally {
 
             if (driver != null) {
-                driver.quit();
+                try {
+                    driver.quit();
+                } catch (Exception e) {
+                    System.err.println("Unable to close Chrome browser");
+                }
             }
         }
     }
