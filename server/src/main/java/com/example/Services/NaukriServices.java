@@ -33,10 +33,13 @@ public class NaukriServices {
     public ResponseEntity<Map<String, Object>> AddNaukriCredtianls(
             NaukriDto naukriLogin) {
 
+        System.err.println("Naukiri api test");
         Map<String, Object> response = new HashMap<>();
 
         WebDriver driver = null;
-
+        System.err.println(naukriLogin.getUser_Naukri_email());
+        System.err.println(naukriLogin.getUser_Naukri_passwrod());
+        System.err.println(naukriLogin.getUser_appliocation_id() + "id");
         try {
 
             // Validate input
@@ -62,9 +65,7 @@ public class NaukriServices {
             // options.addArguments("--window-size=1920,1080");
 
             driver = new ChromeDriver(options);
-            System.err.println(naukriLogin.getUser_Naukri_email());
-            System.err.println(naukriLogin.getUser_Naukri_passwrod());
-            System.err.println(naukriLogin.getUser_appliocation_id() + "id");
+
             // Verify login
             String result = NaukriCheckLogin.loginToNaukri(
                     naukriLogin.getUser_Naukri_email(),
@@ -105,7 +106,7 @@ public class NaukriServices {
 
             // Do not log credentials or sensitive browser page content.
             System.err.println("Naukri account verification failed: "
-                    + e.getClass().getSimpleName());
+                    + e.getMessage());
 
             response.put("code", 500);
             response.put("message", "Unable to verify Naukri account");
