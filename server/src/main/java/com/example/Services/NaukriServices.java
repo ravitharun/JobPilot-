@@ -62,7 +62,9 @@ public class NaukriServices {
             // options.addArguments("--window-size=1920,1080");
 
             driver = new ChromeDriver(options);
-
+            System.err.println(naukriLogin.getUser_Naukri_email());
+            System.err.println(naukriLogin.getUser_Naukri_passwrod());
+            System.err.println(naukriLogin.getUser_appliocation_id() + "id");
             // Verify login
             String result = NaukriCheckLogin.loginToNaukri(
                     naukriLogin.getUser_Naukri_email(),
