@@ -73,7 +73,7 @@ public class NaukriServices {
                     naukriLogin.getUser_Naukri_email(),
                     naukriLogin.getUser_Naukri_passwrod(),
                     driver);
-
+            System.err.println(result + "Test the result");
             if (!"Login valid".equals(result)) {
 
                 response.put("code", 403);
