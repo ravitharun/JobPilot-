@@ -13,6 +13,8 @@ public interface NaukiriProfileCronRepo extends JpaRepository<NaukiriProfileCron
 
     List<NaukiriProfileCron> findByuserid(long userid);
 
+    NaukiriProfileCron findBycronJobId(long cronJobId);
+
     List<NaukiriProfileCron> findByIsStartCronTrue();
 
 }

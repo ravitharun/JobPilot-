@@ -7,6 +7,15 @@ public class AutomationCronDto {
     private String customCronExp;
     private long naukriApplicationId;
     private long userid;
+    private long cornid;
+
+    public long getCornid() {
+        return cornid;
+    }
+
+    public void setCornid(long cornid) {
+        this.cornid = cornid;
+    }
 
     public String getCustomCronExp() {
         return customCronExp;

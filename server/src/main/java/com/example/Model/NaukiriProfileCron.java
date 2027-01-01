@@ -1,6 +1,8 @@
 
 package com.example.Model;
 
+import java.util.Date;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -8,6 +10,17 @@ public class NaukiriProfileCron {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    private long cronJobId;
+
+    public long getCronJobId() {
+        return cronJobId;
+    }
+
+    public void setCronJobId(long cronJobId) {
+        cronJobId = cronJobId;
+    }
+
     private Long naukriApplicationId;
 
     private Long userid;
@@ -17,7 +30,7 @@ public class NaukiriProfileCron {
     private String automationEndTime;
     private String automationRunOn;
     private String customCronExp;
-    private String timeZone;
+    private Date timeZone;
     @Column(name = "is_start_cron", nullable = false)
     private Boolean isStartCron = false;
     @Column(name = "CronJobName", nullable = false)
@@ -95,11 +108,11 @@ public class NaukiriProfileCron {
         this.customCronExp = customCronExp;
     }
 
-    public String getTimeZone() {
+    public Date getTimeZone() {
         return timeZone;
     }
 
-    public void setTimeZone(String timeZone) {
+    public void setTimeZone(Date timeZone) {
         this.timeZone = timeZone;
     }
 }

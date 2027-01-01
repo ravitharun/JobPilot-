@@ -362,7 +362,7 @@ public class SeleniumPracticeService {
                                         runOn);
 
                         System.out.println("Generated Cron Expression: " + exp);
-
+                        NaukiriLoginModel n = naukriRepo.findByApplicationuserid(cronSchedule.getUserid());
                         // Create JPA Entity
                         NaukiriProfileCron cronEntity = new NaukiriProfileCron();
 
@@ -372,13 +372,16 @@ public class SeleniumPracticeService {
                         cronEntity.setAutomationRunOn(cronSchedule.getRunON());
                         cronEntity.setScheduleFrequency(cronSchedule.getScheduleFrequency());
                         cronEntity.setCustomCronExp(exp);
-
+                        cronEntity.setCronJobName("Naukiri Profile Automation");
+                        cronEntity.setTimeZone(new Date());
+                        cronEntity.setNaukriApplicationId(n.getApplicationId    ());
                         // Save Entity into Database
                         naukiriProfileCronRepo.save(cronEntity);
 
                         return "Saved";
 
                 } catch (Exception e) {
+                        System.err.println(e.getMessage() + "CRONTharun");
                         e.printStackTrace();
                         return e.getMessage();
                 }

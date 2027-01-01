@@ -110,7 +110,8 @@ function CronJobs() {
         const Start: any = {
             "customCronExp": job.customCronExp,
             "userid": job.userid,
-            "naukriApplicationId": job?.naukriApplicationId
+            "naukriApplicationId": job?.naukriApplicationId,
+            "cornid": job?.cronJobId
         }
 
         try {
@@ -190,7 +191,21 @@ function CronJobs() {
             timeZone: "Asia/Kolkata"
         });
     };
+    const HandelAutomationStop = async (job: any) => {
 
+        if (!job?.cronJobId) {
+
+            return alert("somethign went wrong.")
+        }
+        try {
+            // console.log(job)
+
+            const response = await api.patch(`/corn/stop?id=${job.cronJobId}`)
+            console.log(response)
+        } catch (error) {
+
+        }
+    }
 
     return (
         <>
@@ -469,7 +484,11 @@ function CronJobs() {
                                             <div className="flex flex-wrap items-center gap-2">
 
                                                 {job.isStartCron ? (
-                                                    <button className="flex items-center gap-2 rounded-lg border border-red-500/30 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/10">
+                                                    <button className="flex items-center gap-2 rounded-lg border border-red-500/30 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/10"
+
+                                                        onClick={() => HandelAutomationStop(job)}
+                                                    >
+
                                                         <FaStop size={12} />
                                                         Stop
                                                     </button>

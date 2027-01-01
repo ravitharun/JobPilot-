@@ -10,12 +10,25 @@ public class GenerateCronExpression {
             int minute,
             String frequency,
             List<String> days) {
+        System.err.println(frequency + "frequency");
 
         switch (frequency.toUpperCase()) {
 
             case "DAILY":
                 return String.format(
                         "0 %d %d * * ?",
+                        minute, hour);
+            case "HOURLY":
+                return String.format(
+                        "* * 1 * * ?",
+                        minute, hour);
+            case "6HOURS":
+                return String.format(
+                        "* * 6 * * ?",
+                        minute, hour);
+            case "3HOURS":
+                return String.format(
+                        "* * 3 * * ?",
                         minute, hour);
 
             case "WEEKLY":
