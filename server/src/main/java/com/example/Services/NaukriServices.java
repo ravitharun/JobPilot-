@@ -56,18 +56,12 @@ public class NaukriServices {
 
             // // Use only for an environment where headless
             // // browser automation is permitted and supported.
-            // options.addArguments("--headless=new");
-            // options.addArguments("--no-sandbox");
-            // options.addArguments("--disable-dev-shm-usage");
-            // options.addArguments("--disable-gpu");
-            // options.addArguments("--window-size=1920,1080");
             options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
             options.addArguments("--disable-dev-shm-usage");
             options.addArguments("--disable-gpu");
             options.addArguments("--window-size=1920,1080");
-            options.addArguments("--disable-extensions");
-            options.addArguments("--remote-allow-origins=*");
+
             driver = new ChromeDriver(options);
             System.err.println(naukriLogin.getUser_Naukri_email() + "CHECK THE LOGIN");
             System.err.println(naukriLogin.getUser_Naukri_passwrod());
