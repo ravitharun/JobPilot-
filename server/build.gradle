@@ -43,7 +43,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
     // Selenium
-    implementation 'org.seleniumhq.selenium:selenium-java:4.38.0'
+    implementation 'org.seleniumhq.selenium:selenium-java:4.43.0'
 
     runtimeOnly 'com.mysql:mysql-connector-j'
     runtimeOnly 'com.microsoft.sqlserver:mssql-jdbc'
@@ -57,4 +57,11 @@ dependencies {
 }
 tasks.named('test') {
 	useJUnitPlatform()
+}
+configurations.configureEach {
+    resolutionStrategy.eachDependency { details ->
+        if (details.requested.group == "org.seleniumhq.selenium") {
+            println "SELENIUM: ${details.requested} -> ${details.target}"
+        }
+    }
 }
