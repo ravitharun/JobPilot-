@@ -53,7 +53,6 @@ public class NaukriServices {
 
             // Chrome configuration
             ChromeOptions options = new ChromeOptions();
-
             // // Use only for an environment where headless
             // // browser automation is permitted and supported.
             options.addArguments("--no-sandbox");
