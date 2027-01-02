@@ -35,9 +35,14 @@ import com.example.Repository.NaukiriRepo;
 import com.example.Repository.RecentExecutionHistoryRepo;
 import com.example.demo.Controller.PasswordConfig;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @Service
 
 public class SeleniumPracticeService {
+
+        private static final Logger log = LoggerFactory.getLogger(SeleniumPracticeService.class);
 
         @Autowired
         NaukiriRepo naukriRepo;
@@ -116,42 +121,65 @@ public class SeleniumPracticeService {
                         WebDriver driver) {
 
                 try {
+
                         WebDriverWait wait = new WebDriverWait(
                                         driver, Duration.ofSeconds(15));
 
+                        // 1. Open Naukri login page
                         driver.get("https://login.naukri.com/nLogin/Login.php");
 
-                        // Check whether Naukri blocks access
+                        // 2. Capture page details for debugging
                         String title = driver.getTitle();
+                        String currentUrl = driver.getCurrentUrl();
 
+                        log.info("Naukri page title: {}", title);
+                        log.info("Naukri current URL: {}", currentUrl);
+
+                        // 3. Check whether access is denied
                         if (title != null &&
                                         title.toLowerCase(Locale.ROOT).contains("access denied")) {
+
+                                log.warn("Naukri returned an Access Denied page");
+
                                 return "NAUKRI_ACCESS_DENIED";
                         }
 
-                        // Continue only if the login form is available
+                        // 4. Wait for username field
                         WebElement useremail = wait.until(
                                         ExpectedConditions.visibilityOfElementLocated(
                                                         By.id("usernameField")));
 
+                        // 5. Wait for password field
                         WebElement userpassword = wait.until(
                                         ExpectedConditions.visibilityOfElementLocated(
                                                         By.id("passwordField")));
 
+                        // 6. Enter login credentials
                         useremail.sendKeys(user_email);
                         userpassword.sendKeys(userpasswordNaukri);
 
+                        log.info("Naukri login fields populated");
+
+                        // 7. Find login button
                         WebElement loginButton = wait.until(
                                         ExpectedConditions.elementToBeClickable(
                                                         By.cssSelector(
                                                                         "#loginForm button[type='submit']:not(.otpButton)")));
 
+                        // 8. Submit login form
                         loginButton.click();
+
+                        log.info("Naukri login form submitted");
 
                         return "LOGIN_SUBMITTED";
 
                 } catch (Exception e) {
-                        System.err.println("Naukri login check failed: " + e.getMessage());
+
+                        log.error(
+                                        "Naukri login verification failed. Error: {}",
+                                        e.getMessage(),
+                                        e);
+
                         return "LOGIN_FORM_NOT_AVAILABLE";
                 }
         }
