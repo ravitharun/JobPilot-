@@ -56,15 +56,38 @@ public class NaukriServices {
                 return ResponseEntity.badRequest().body(response);
             }
 
-            // 2. Chrome configuration
-            ChromeOptions options = new ChromeOptions();
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-            options.addArguments("--window-size=1920,1080");
-            driver = new ChromeDriver(options);
+// 2. Chrome configuration
+ChromeOptions options = new ChromeOptions();
 
-            log.info("Chrome browser started successfully");
+options.addArguments("--headless=new");
+options.addArguments("--no-sandbox");
+options.addArguments("--disable-dev-shm-usage");
+options.addArguments("--window-size=1920,1080");
+options.addArguments("--disable-gpu");
+
+// Set browser language
+options.addArguments("--lang=en-US");
+
+// Set download behavior if needed
+options.setExperimentalOption(
+    "prefs",
+    Map.of(
+        "intl.accept_languages", "en-US,en"
+    )
+);
+
+driver = new ChromeDriver(options);
+
+driver.manage().timeouts()
+        .pageLoadTimeout(Duration.ofSeconds(60));
+
+driver.manage().timeouts()
+        .implicitlyWait(Duration.ofSeconds(5));
+
+log.info("Chrome browser started successfully");
+log.info("Chrome version: {}",
+        ((HasCapabilities) driver).getCapabilities()
+                .getBrowserVersion());
 
             // 3. Verify Naukri login
             String result = NaukriCheckLogin.loginToNaukri(
