@@ -58,10 +58,10 @@ public class NaukriServices {
 
             // 2. Chrome configuration
             ChromeOptions options = new ChromeOptions();
-
+            options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
             options.addArguments("--disable-dev-shm-usage");
-
+            options.addArguments("--window-size=1920,1080");
             driver = new ChromeDriver(options);
 
             log.info("Chrome browser started successfully");
