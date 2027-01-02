@@ -66,8 +66,14 @@ public class NaukriServices {
             options.addArguments("--headless=new");
             options.addArguments("--no-sandbox");
             options.addArguments("--disable-dev-shm-usage");
-            options.addArguments("--window-size=1920,1080");
+            options.addArguments("--window-size=1280,720");
             options.addArguments("--disable-gpu");
+
+            // Reduce background browser activity
+            options.addArguments("--disable-extensions");
+            options.addArguments("--disable-background-networking");
+            options.addArguments("--disable-sync");
+            options.addArguments("--disable-default-apps");
 
             // Set browser language
             options.addArguments("--lang=en-US");
