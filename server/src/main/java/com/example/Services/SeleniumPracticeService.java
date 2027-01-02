@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.openqa.selenium.By;
@@ -51,60 +52,107 @@ public class SeleniumPracticeService {
         @Autowired
         RecentExecutionHistoryRepo RecentExecutionHistory_repo;
 
-        public String loginToNaukri(String user_email, String userpasswordNaukri, WebDriver driver) {
+        // public String loginToNaukri(String user_email, String userpasswordNaukri,
+        // WebDriver driver) {
 
-                // WebDriver driver = new ChromeDriver();
+        // // WebDriver driver = new ChromeDriver();
+
+        // try {
+        // System.err.println(user_email + " " + userpasswordNaukri);
+        // WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+        // driver.get("https://login.naukri.com/nLogin/Login.php");
+
+        // System.out.println("Page title: " + driver.getTitle());
+
+        // // Find email field
+        // WebElement useremail = wait.until(
+        // ExpectedConditions.visibilityOfElementLocated(
+        // By.id("usernameField")));
+
+        // useremail.sendKeys(user_email);
+
+        // // Find password field
+        // WebElement userpassword = wait.until(
+        // ExpectedConditions.visibilityOfElementLocated(
+        // By.id("passwordField")));
+        // userpassword.sendKeys(userpasswordNaukri);
+        // ((JavascriptExecutor) driver).executeScript(
+        // "arguments[0].disabled = true; arguments[1].disabled = true;",
+        // useremail, userpassword);
+        // // Find the Login button using CSS classes
+        // WebElement loginButton = wait.until(
+        // ExpectedConditions.elementToBeClickable(
+        // By.cssSelector("#loginForm button[type='submit']:not(.otpButton)")));
+
+        // loginButton.click();
+
+        // System.out.println("Current URL: " + driver.getCurrentUrl());
+        // System.err.println("er");
+        // // Check the page after login; do not assume success.
+        // Thread.sleep(3000);
+
+        // System.out.println("Page title after login: " + driver.getTitle());
+        // String currentUrl = driver.getCurrentUrl();
+
+        // if (currentUrl.toLowerCase().contains("nlogin")) {
+        // System.out.println("Login failed or verification is required.");
+        // return "invalid";
+        // }
+
+        // System.out.println("Login may be successful.");
+        // return "Login valid";
+
+        // } catch (Exception e) {
+        // e.printStackTrace();
+        // return "Login failed or needs verification: " + e.getMessage();
+
+        // }
+        // }
+
+        public String loginToNaukri(
+                        String user_email,
+                        String userpasswordNaukri,
+                        WebDriver driver) {
 
                 try {
-                        System.err.println(user_email + " " + userpasswordNaukri);
-                        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+                        WebDriverWait wait = new WebDriverWait(
+                                        driver, Duration.ofSeconds(15));
 
                         driver.get("https://login.naukri.com/nLogin/Login.php");
 
-                        System.out.println("Page title: " + driver.getTitle());
+                        // Check whether Naukri blocks access
+                        String title = driver.getTitle();
 
-                        // Find email field
+                        if (title != null &&
+                                        title.toLowerCase(Locale.ROOT).contains("access denied")) {
+                                return "NAUKRI_ACCESS_DENIED";
+                        }
+
+                        // Continue only if the login form is available
                         WebElement useremail = wait.until(
                                         ExpectedConditions.visibilityOfElementLocated(
                                                         By.id("usernameField")));
 
-                        useremail.sendKeys(user_email);
-
-                        // Find password field
                         WebElement userpassword = wait.until(
                                         ExpectedConditions.visibilityOfElementLocated(
                                                         By.id("passwordField")));
+
+                        useremail.sendKeys(user_email);
                         userpassword.sendKeys(userpasswordNaukri);
-                        ((JavascriptExecutor) driver).executeScript(
-                                        "arguments[0].disabled = true; arguments[1].disabled = true;",
-                                        useremail, userpassword);
-                        // Find the Login button using CSS classes
+
                         WebElement loginButton = wait.until(
                                         ExpectedConditions.elementToBeClickable(
-                                                        By.cssSelector("#loginForm button[type='submit']:not(.otpButton)")));
+                                                        By.cssSelector(
+                                                                        "#loginForm button[type='submit']:not(.otpButton)")));
 
                         loginButton.click();
 
-                        System.out.println("Current URL: " + driver.getCurrentUrl());
-                        System.err.println("er");
-                        // Check the page after login; do not assume success.
-                        Thread.sleep(3000);
-
-                        System.out.println("Page title after login: " + driver.getTitle());
-                        String currentUrl = driver.getCurrentUrl();
-
-                        if (currentUrl.toLowerCase().contains("nlogin")) {
-                                System.out.println("Login failed or verification is required.");
-                                return "invalid";
-                        }
-
-                        System.out.println("Login may be successful.");
-                        return "Login valid";
+                        return "LOGIN_SUBMITTED";
 
                 } catch (Exception e) {
-                        e.printStackTrace();
-                        return "Login failed or needs verification: " + e.getMessage();
-
+                        System.err.println("Naukri login check failed: " + e.getMessage());
+                        return "LOGIN_FORM_NOT_AVAILABLE";
                 }
         }
 
@@ -374,7 +422,7 @@ public class SeleniumPracticeService {
                         cronEntity.setCustomCronExp(exp);
                         cronEntity.setCronJobName("Naukiri Profile Automation");
                         cronEntity.setTimeZone(new Date());
-                        cronEntity.setNaukriApplicationId(n.getApplicationId    ());
+                        cronEntity.setNaukriApplicationId(n.getApplicationId());
                         // Save Entity into Database
                         naukiriProfileCronRepo.save(cronEntity);
 
